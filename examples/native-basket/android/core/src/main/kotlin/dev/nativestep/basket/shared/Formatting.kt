@@ -2,7 +2,7 @@ package dev.nativestep.basket.shared
 
 import dev.nativestep.kit.AppError
 
-/** The texts the reference shows for each error code (lib/api.dart `errorMessage`). */
+/** The texts the reference shows for each error code (lib/api.dart `errorMessage`). In Core so both views share it (R9). */
 fun errorMessage(error: AppError): String = when (error.code) {
     "unauthorized" -> "Wrong email or password."
     "not_found" -> "This product is no longer available."

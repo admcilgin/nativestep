@@ -35,6 +35,9 @@ struct FixtureAuthService: AuthService {
     func signIn(email: String, password: String) async -> Result<User, AppError> {
         await fixtures.call("AuthService", "signIn", ["email": .string(email), "password": .string(password)])
     }
+
+    /// Sign-out has no server call, so there is nothing to serve.
+    func signOut() async {}
 }
 
 struct FixtureProductService: ProductService {

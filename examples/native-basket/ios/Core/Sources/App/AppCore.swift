@@ -17,6 +17,8 @@ public struct Services {
 
 public enum Route: Equatable, Sendable {
     case product(id: String)
+    /// The "Order placed" dialog over the tabs.
+    case orderPlaced(id: String)
 }
 
 /// What screens ask of the shell. Signing in changes the session, so it is a call rather than a route.
@@ -27,8 +29,6 @@ public protocol Router: AnyObject {
     func go(_ route: Route)
     /// Catalog hands a product to the basket through the shell, so catalog does not depend on basket.
     func addToBasket(_ product: Product)
-    /// Shows the "Order placed" dialog over the tabs.
-    func orderPlaced(id: String)
 }
 
 /// The single entry point (R3): `AppCore(services:)` builds everything and is the root node.
@@ -64,7 +64,9 @@ public final class AppCore: Router, IntrospectionNodeProviding {
     }
 
     /// Back to a clean sign-in form and an empty basket (memory.md, "Login after sign-in", "Basket across sign-out").
+    /// The service forgets the credentials, so no later request carries them.
     public func signOut() {
+        Task { [auth = services.auth] in await auth.signOut() }
         user = nil
         login = LoginViewModel(auth: services.auth, router: self)
         basket = BasketViewModel(orders: services.orders, router: self)
@@ -78,15 +80,13 @@ public final class AppCore: Router, IntrospectionNodeProviding {
             let detail = cached ?? ProductDetailViewModel(id: id, products: services.products, router: self)
             details[id] = detail
             products.push(detail)
+        case .orderPlaced(let id):
+            modal.present(OrderPlacedViewModel(orderId: id))
         }
     }
 
     public func addToBasket(_ product: Product) {
         basket.send(.add(productId: product.id, name: product.name, priceCents: product.priceCents))
-    }
-
-    public func orderPlaced(id: String) {
-        modal.present(OrderPlacedViewModel(orderId: id))
     }
 
     public var introspectionNode: IntrospectionNode {

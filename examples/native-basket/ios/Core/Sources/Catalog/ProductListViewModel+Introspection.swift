@@ -11,7 +11,7 @@ extension ProductListViewModel: IntrospectionNodeProviding {
     /// nothing during the first load or a retry.
     /// `signOut` is always there.
     private var actions: [NodeAction] {
-        if listShown {
+        if state.listShown {
             let ids = state.results.map(\.id)
             let open = NodeAction("openProduct", title: "Open product", input: OpenProductInput.self,
                                   schema: .object(["id": .string(oneOf: ids)])) { [weak self] in self?.send(.openProduct(id: $0.id)) }

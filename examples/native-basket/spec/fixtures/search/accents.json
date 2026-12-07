@@ -1,0 +1,11 @@
+{
+  "services": {
+    "ProductService": {
+      "list": [{ "result": [
+        { "id": "cafe", "name": "Café cup", "priceCents": 800 },
+        { "id": "strasse", "name": "Straße map", "priceCents": 500 },
+        { "id": "tea", "name": "Tea", "priceCents": 450 }
+      ] }]
+    }
+  }
+}

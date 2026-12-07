@@ -6,6 +6,7 @@ import dev.nativestep.basket.app.Services
 import dev.nativestep.basket.auth.HttpAuthService
 import dev.nativestep.basket.basket.HttpOrderService
 import dev.nativestep.basket.catalog.HttpProductService
+import dev.nativestep.basket.shared.ApiClient
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -15,7 +16,8 @@ class BasketApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        core.value = AppCore(Services(auth = HttpAuthService(), products = HttpProductService(), orders = HttpOrderService()), MainScope())
+        val client = ApiClient()
+        core.value = AppCore(Services(auth = HttpAuthService(client), products = HttpProductService(client), orders = HttpOrderService(client)), MainScope())
         NativeStepLauncher.start(this)
     }
 }

@@ -24,6 +24,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
@@ -32,6 +33,9 @@ class Services(val auth: AuthService, val products: ProductService, val orders: 
 
 sealed interface Route {
     data class Product(val id: String) : Route
+
+    /** The "Order placed" dialog over the tabs. */
+    data class OrderPlaced(val id: String) : Route
 }
 
 /** What screens ask of the shell. Signing in changes the session, so it is a call rather than a route. */
@@ -42,9 +46,6 @@ interface Router {
 
     /** Catalog hands a product to the basket through the shell, so catalog does not depend on basket. */
     fun addToBasket(product: Product)
-
-    /** Shows the "Order placed" dialog over the tabs. */
-    fun orderPlaced(id: String)
 }
 
 /**
@@ -75,8 +76,12 @@ class AppCore(private val services: Services, private val scope: CoroutineScope)
         _user.value = user
     }
 
-    /** Back to a clean sign-in form and an empty basket (memory.md, "Login after sign-in", "Basket across sign-out"). */
+    /**
+     * Back to a clean sign-in form and an empty basket (memory.md, "Login after sign-in", "Basket across sign-out").
+     * The service forgets the credentials, so no later request carries them.
+     */
     override fun signOut() {
+        scope.launch { services.auth.signOut() }
         _login.value = newLogin()
         basket = newBasket()
         _user.value = null
@@ -92,14 +97,13 @@ class AppCore(private val services: Services, private val scope: CoroutineScope)
                 details[route.id]?.takeIf { it.vm.state.value.error == null }
                     ?: ProductDetailNode(ProductDetailViewModel(route.id, services.products, this, EffectRunner(scope))).also { details[route.id] = it },
             )
+            is Route.OrderPlaced -> modal.present(OrderPlacedNode(OrderPlacedViewModel(route.id)))
         }
     }
 
     override fun addToBasket(product: Product) {
         basket.vm.send(BasketViewModel.Action.Add(product.id, product.name, product.priceCents))
     }
-
-    override fun orderPlaced(id: String) = modal.present(OrderPlacedNode(OrderPlacedViewModel(id)))
 
     override val name = "App"
     override fun state(): JsonElement = JsonObject(emptyMap())

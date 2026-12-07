@@ -2,14 +2,14 @@ import Foundation
 import NativeStepKit
 
 /// The real HTTP client (R4): lives in Mobile, never runs in a behavior session. It holds the bearer token
-/// after sign-in, so service methods do not take it (profile: Services).
+/// after sign-in, so service methods do not take it (profile: Services). BasketApp builds one and hands it to each service.
 actor APIClient {
-    static let shared = APIClient()
 
     private let baseURL = URL(string: "https://api.basket.example/v1/")!
     private var token: String?
 
     func signedIn(token: String) { self.token = token }
+    func signedOut() { token = nil }
 
     func send<T: Decodable & Sendable>(_ method: String, _ path: String, body: (some Encodable & Sendable)? = String?.none) async -> Result<T, AppError> {
         var request = URLRequest(url: baseURL.appending(path: path), timeoutInterval: 10)

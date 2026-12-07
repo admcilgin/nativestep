@@ -41,3 +41,10 @@ Engineer feedback and project decisions that depart from the defaults (ARCHITECT
 - Native reopening a product whose load failed now loads it again on both platforms. Pages that loaded are still cached.
 - `catalog/product-detail-retry.test.ts` covers this and fails on the reference by design.
 - Engineer, 2026-12-07: keep it. No Retry button.
+
+## 2026-12-07 · Second G4 review fixes
+
+- Sign-out now calls `AuthService.signOut()`; the real service clears the bearer token (the reference drops it when auth state is null). The fixture service has nothing to serve, so behavior tests cannot see it.
+- Real services share one HTTP client built by the app's entry point, not a singleton (R4).
+- Search matches by lowercasing name and text and comparing them literally on both platforms (R12): ß is not SS, a decomposed é is not é.
+- `ProductList.state.listShown` is new in the protocol state; the Flutter binding does not send it, and no test reads it.

@@ -11,20 +11,24 @@ import kotlinx.serialization.KSerializer
 
 /**
  * The real HTTP client (R4): lives in Mobile, never runs in a behavior session. It holds the bearer token
- * after sign-in, so service methods do not take it (profile: Services).
+ * after sign-in, so service methods do not take it (profile: Services). BasketApplication builds one and hands it to each service.
  */
-object ApiClient {
-    private const val BASE_URL = "https://api.basket.example/v1/"
+class ApiClient {
+    private val baseUrl = "https://api.basket.example/v1/"
     @Volatile private var token: String? = null
 
     fun signedIn(token: String) {
         this.token = token
     }
 
+    fun signedOut() {
+        token = null
+    }
+
     suspend fun <T> send(method: String, path: String, serializer: KSerializer<T>, body: String? = null): Result<T> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val connection = URI(BASE_URL + path).toURL().openConnection() as HttpURLConnection
+                val connection = URI(baseUrl + path).toURL().openConnection() as HttpURLConnection
                 try {
                     connection.requestMethod = method
                     connection.connectTimeout = 10_000

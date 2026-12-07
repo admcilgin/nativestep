@@ -18,6 +18,8 @@ public final class ProductListViewModel {
         public var results: [Item] = []
         public var loading = false
         public var error: AppError?
+        /// True while a loaded list is on screen, empty or not, refreshing or not. Decides `refresh` against no action.
+        public var listShown = false
     }
 
     public enum Action: Equatable, Sendable {
@@ -33,8 +35,8 @@ public final class ProductListViewModel {
     }
 
     public private(set) var state = State()
-    /// True while a loaded list is on screen, empty or not, refreshing or not. Decides `refresh` against no action.
-    public private(set) var listShown = false
+    /// The search without the spaces around it: what the filter matches and the "no match" message shows.
+    public var searchText: String { state.query.trimmingCharacters(in: .whitespacesAndNewlines) }
     @ObservationIgnored let effects = EffectRunner()
     private let products: any ProductService
     private unowned let router: any Router
@@ -56,9 +58,9 @@ public final class ProductListViewModel {
     /// State changes only here (R8). The results follow the products and the search after every message.
     private func update(_ message: Message) -> [Effect<Message>] {
         defer {
-            // Case-insensitive without locale rules, like Kotlin's `ignoreCase`, so both platforms match the same names (R12).
-            let text = state.query.trimmingCharacters(in: .whitespacesAndNewlines)
-            state.results = text.isEmpty ? state.products : state.products.filter { $0.name.range(of: text, options: .caseInsensitive) != nil }
+            // Both lowercased, then compared code unit by code unit (`.literal`), as on Android (R12).
+            let text = searchText.lowercased()
+            state.results = text.isEmpty ? state.products : state.products.filter { $0.name.lowercased().range(of: text, options: .literal) != nil }
         }
         switch message {
         case .action(.search(let query)):
@@ -79,14 +81,14 @@ public final class ProductListViewModel {
         case .loaded(.success(let list)):
             state.loading = false
             state.products = list.map { Item(id: $0.id, name: $0.name, priceCents: $0.priceCents) }
-            listShown = true
+            state.listShown = true
             return []
         case .loaded(.failure(let error)):
             // The reference shows the error alone, also when a refresh fails.
             state.loading = false
             state.error = error
             state.products = []
-            listShown = false
+            state.listShown = false
             return []
         }
     }

@@ -51,7 +51,7 @@ Second pass: no blocking differences.
 
 ## G4 · Architecture review
 
-Result: fail — the second isolated review asks for changes (2026-12-07); fixes pending
+Result: pass — the second isolated review's findings are fixed (2026-12-07); the fixes were not reviewed a third time
 
 One review run, inline, not in an isolated context. The second, isolated run was not done; isolated runs need subagents, which this session runs only when the engineer asks.
 
@@ -63,6 +63,8 @@ Second review, isolated (2026-12-07), a separate agent that did not see the firs
 
 - R9: `errorMessage` and `formatPrice` live in Mobile (`ios/App/Shared/Formatting.swift`, `android/app/.../shared/Formatting.kt`); R9 and the profile put them in Core `Shared/`. Fix: move both into Core `Shared/`.
 - R4: the real HTTP client is a singleton (`APIClient.shared`, `object ApiClient`) with mutable token state. Fix: build one in the app's entry point and pass it to each real service.
+
+Fixed (2026-12-07): `errorMessage` and `formatPrice` moved to Core `Shared/` on both platforms; one `APIClient`/`ApiClient` is built in the app's entry point and passed to each real service.
 
 ## G5 · Engineer
 

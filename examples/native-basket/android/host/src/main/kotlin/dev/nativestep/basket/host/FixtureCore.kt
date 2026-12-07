@@ -42,6 +42,9 @@ class FixtureSampleService(private val fixtures: FixtureStore) : SampleService {
 class FixtureAuthService(private val fixtures: FixtureStore) : AuthService {
     override suspend fun signIn(email: String, password: String): Result<User> =
         fixtures.call("AuthService", "signIn", "email" to JsonPrimitive(email), "password" to JsonPrimitive(password))
+
+    /** Sign-out has no server call, so there is nothing to serve. */
+    override suspend fun signOut() {}
 }
 
 class FixtureProductService(private val fixtures: FixtureStore) : ProductService {

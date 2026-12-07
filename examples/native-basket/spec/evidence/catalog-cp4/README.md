@@ -48,7 +48,7 @@ The list's app bar and Login after a failed sign-in and sign-out are in `shots/`
 
 ## G4 · Architecture review
 
-Result: fail — the second isolated review asks for changes (2026-12-07); fixes pending
+Result: pass — the second isolated review's findings are fixed (2026-12-07); the fixes were not reviewed a third time
 
 One review run, inline. Verdict: approve, no findings.
 - R14: sign-out is a Router call, like `signedIn`, because it changes the session rather than a route.
@@ -59,6 +59,8 @@ One review run, inline. Verdict: approve, no findings.
 Second review, isolated (2026-12-07), a separate agent that did not see the first verdict. Verdict: changes.
 
 - R4 (security): sign-out does not clear the bearer token. `APIClient`/`ApiClient` keep it, so later requests, including the next sign-in, carry the old `Authorization` header; the reference drops it. Fix: `AuthService.signOut()` on both platforms, real one clears the token, `AppCore.signOut` calls it.
+
+Fixed (2026-12-07): `AuthService.signOut()` on both platforms: the real one clears the client's token, the fixture one has nothing to serve; `AppCore.signOut` calls it.
 
 ## G5 · Engineer
 

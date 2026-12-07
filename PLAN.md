@@ -241,7 +241,8 @@ Yeni iki test referansta bilerek kırmızı. Headless iOS ve Android'de 69/69 ge
   - catalog cp4: R4, çıkışta bearer token silinmiyor (güvenlik).
   - basket cp3: R14, OrderPlaced `Router.go` ile açılmıyor.
   - search cp1: R12, iOS'ta Unicode harf eşlemesi farklı; R9, trim view'da.
-- İlk koşu bunların hepsini onaylamıştı. İki koşunun ayrışması, ikinci koşunun gerekli olduğunu gösteriyor. Düzeltmeler bekliyor.
+- İlk koşu bunların hepsini onaylamıştı. İki koşunun ayrışması, ikinci koşunun gerekli olduğunu gösteriyor.
+- Düzeltmeler aynı gün yapıldı. Yedi checkpoint'te G4 artık `pass`, ama düzeltmeler üçüncü bir koşuyla incelenmedi. Headless 70/70, cihazda 55/55, iki platformun release derlemesi geçiyor.
 
 ## M7 · Pilot göç
 

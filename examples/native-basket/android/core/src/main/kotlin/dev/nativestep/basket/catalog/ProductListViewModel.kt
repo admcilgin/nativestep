@@ -28,6 +28,8 @@ class ProductListViewModel(
         val results: List<Item> = emptyList(),
         val loading: Boolean = false,
         val error: AppError? = null,
+        /** True while a loaded list is on screen, empty or not, refreshing or not. Decides `refresh` against no action. */
+        val listShown: Boolean = false,
     )
 
     sealed interface Action {
@@ -47,9 +49,8 @@ class ProductListViewModel(
     private val _state = MutableStateFlow(State())
     val state: StateFlow<State> = _state.asStateFlow()
 
-    /** True while a loaded list is on screen, empty or not, refreshing or not. Decides `refresh` against no action. */
-    var listShown = false
-        private set
+    /** The search without the spaces around it: what the filter matches and the "no match" message shows. */
+    val searchText: String get() = _state.value.query.trim()
 
     init {
         send(Action.Load)
@@ -63,10 +64,9 @@ class ProductListViewModel(
 
     /** State changes only here (R8). The results follow the products and the search after every message. */
     private fun update(message: Message): List<Effect<Message>> = step(message).also {
-        _state.update { s ->
-            val text = s.query.trim()
-            s.copy(results = if (text.isEmpty()) s.products else s.products.filter { it.name.contains(text, ignoreCase = true) })
-        }
+        // Both lowercased, then compared char by char, as on iOS (R12).
+        val text = searchText.lowercase()
+        _state.update { s -> s.copy(results = if (text.isEmpty()) s.products else s.products.filter { it.name.lowercase().contains(text) }) }
     }
 
     private fun step(message: Message): List<Effect<Message>> = when (message) {
@@ -93,13 +93,11 @@ class ProductListViewModel(
         is Message.Loaded -> {
             message.result
                 .onSuccess { list ->
-                    listShown = true
-                    _state.update { s -> s.copy(loading = false, products = list.map { Item(it.id, it.name, it.priceCents) }) }
+                    _state.update { s -> s.copy(loading = false, listShown = true, products = list.map { Item(it.id, it.name, it.priceCents) }) }
                 }
                 // The reference shows the error alone, also when a refresh fails.
                 .onFailure { e ->
-                    listShown = false
-                    _state.update { it.copy(loading = false, error = AppError.from(e), products = emptyList()) }
+                    _state.update { it.copy(loading = false, listShown = false, error = AppError.from(e), products = emptyList()) }
                 }
             emptyList()
         }

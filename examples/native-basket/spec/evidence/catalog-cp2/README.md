@@ -55,7 +55,7 @@ Not shot: a refresh in progress. On the reference the indicator shows only while
 
 ## G4 · Architecture review
 
-Result: fail — the second isolated review asks for changes (2026-12-07); fixes pending
+Result: pass — the second isolated review's findings are fixed (2026-12-07); the fixes were not reviewed a third time
 
 One review run, inline. Verdict: approve, no findings.
 - R8: `listShown` changes only in `update`, on both platforms.
@@ -67,6 +67,8 @@ Second review, isolated (2026-12-07), a separate agent that did not see the firs
 
 - R11/R7: `listShown` decides what is drawn and which actions are offered, but it is outside `State` (on Android not even in the StateFlow). An empty catalog refreshing and the first load look the same over the protocol. Fix: make it a `State` field on both platforms.
 - Note: `refresh` is offered while a refresh runs (a no-op); a failed refresh is handled but not tested.
+
+Fixed (2026-12-07): `listShown` is a `State` field on both platforms; the node and the views read it from state.
 
 ## G5 · Engineer
 
