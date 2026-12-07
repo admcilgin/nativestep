@@ -51,16 +51,13 @@ test("while the order is placed again, the old error stays until the answer", as
   expect(s.error).toEqual({ code: "out_of_stock" });
 });
 
-// Provisional (memory.md, "Order error after the lines change"): the error outlives the lines, as on the reference.
-test("the error is not shown on an empty basket, and shows again when a product is added", async () => {
+// memory.md, "Order error after the lines change": the error goes when the lines change (the reference keeps it).
+test("changing the lines clears the order error", async () => {
   const app = await session({ fixtures: [...shop, "basket/out-of-stock"] });
   await filledBasket(app);
   await app.do("placeOrder");
-  for (const id of ["tea", "tea", "mug"]) await app.do("removeOne", { productId: id });
-  expect(app.state.error).toBeUndefined();
-  await app.do("selectTab", { tab: "products" });
-  await app.do("openProduct", { id: "tea" });
-  await app.do("addToBasket");
-  await app.do("selectTab", { tab: "basket" });
-  expect(app.state).toEqual(expect.objectContaining({ count: 1, error: { code: "out_of_stock" } }));
+  const s = await app.do("removeOne", { productId: "mug" });
+  expect(s.count).toBe(2);
+  expect(s.error).toBeUndefined();
+  expect((await app.do("addOne", { productId: "tea" })).error).toBeUndefined();
 });

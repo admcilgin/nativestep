@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
 
-/** The basket tab. AppCore keeps one for its lifetime; the basket survives sign-out as on the reference (memory.md). */
+/** The basket tab. AppCore builds a new one on sign-out (memory.md, "Basket across sign-out"). */
 class BasketViewModel(
     private val orders: OrderService,
     private val router: Router,
@@ -41,9 +41,6 @@ class BasketViewModel(
     }
 
     private val _state = MutableStateFlow(State())
-
-    /** The last failed order's error. It outlives the lines, as on the reference, but shows only while there are lines. */
-    private var orderError: AppError? = null
     val state: StateFlow<State> = _state.asStateFlow()
 
     fun send(action: Action) = handle(Message.Act(action))
@@ -89,27 +86,22 @@ class BasketViewModel(
         is Message.Placed -> {
             message.result
                 .onSuccess { order ->
-                    orderError = null
                     _state.update { it.copy(placing = false) }
                     setLines(emptyList())
                     router.orderPlaced(order.id)
                 }
-                .onFailure { e ->
-                    orderError = AppError.from(e)
-                    _state.update { it.copy(placing = false) }
-                    setLines(_state.value.lines)
-                }
+                .onFailure { e -> _state.update { it.copy(placing = false, error = AppError.from(e)) } }
             emptyList()
         }
     }
 
-    /** Count, total and the shown error follow the lines. */
+    /** Count and total follow the lines; a failed order's error goes (memory.md, "Order error after the lines change"). */
     private fun setLines(lines: List<Line>) = _state.update {
         it.copy(
             lines = lines,
             count = lines.sumOf { l -> l.quantity },
             totalCents = lines.sumOf { l -> l.priceCents * l.quantity },
-            error = if (lines.isEmpty()) null else orderError,
+            error = null,
         )
     }
 }

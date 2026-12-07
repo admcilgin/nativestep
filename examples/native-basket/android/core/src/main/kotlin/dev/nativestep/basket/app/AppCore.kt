@@ -61,12 +61,12 @@ class AppCore(private val services: Services, private val scope: CoroutineScope)
     val tabs = TabNavigator(popsToRootOnReselect = true)
 
     /**
-     * The list, the basket and one detail per product live as long as AppCore, across sign-out, as the reference's
-     * providers do (profile: Caching): signing in again shows them without fetching again.
+     * The list and one detail per product live as long as AppCore, across sign-out, as the reference's providers do
+     * (profile: Caching): signing in again shows them without fetching again. The basket does not (memory.md).
      */
     private val details = mutableMapOf<String, ProductDetailNode>()
     private val productList by lazy { ProductListNode(ProductListViewModel(services.products, this, EffectRunner(scope))) }
-    private val basket = BasketNode(BasketViewModel(services.orders, this, EffectRunner(scope)))
+    private var basket = newBasket()
     val modal = ModalNavigator(base = tabs)
 
     override fun signedIn(user: User) {
@@ -75,13 +75,15 @@ class AppCore(private val services: Services, private val scope: CoroutineScope)
         _user.value = user
     }
 
-    /** Back to a clean sign-in form (memory.md, "Login after sign-in"). */
+    /** Back to a clean sign-in form and an empty basket (memory.md, "Login after sign-in", "Basket across sign-out"). */
     override fun signOut() {
         _login.value = newLogin()
+        basket = newBasket()
         _user.value = null
     }
 
     private fun newLogin() = LoginNode(LoginViewModel(services.auth, this, EffectRunner(scope)))
+    private fun newBasket() = BasketNode(BasketViewModel(services.orders, this, EffectRunner(scope)))
 
     override fun go(route: Route) {
         when (route) {

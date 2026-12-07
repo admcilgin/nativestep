@@ -1,7 +1,7 @@
 import NativeStepKit
 import Observation
 
-/// The basket tab. AppCore keeps one for its lifetime; the basket survives sign-out as on the reference (memory.md).
+/// The basket tab. AppCore builds a new one on sign-out (memory.md, "Basket across sign-out").
 @MainActor @Observable
 public final class BasketViewModel {
     public struct State: Codable, Equatable, Sendable {
@@ -32,8 +32,6 @@ public final class BasketViewModel {
     }
 
     public private(set) var state = State()
-    /// The last failed order's error. It outlives the lines, as on the reference, but shows only while there are lines.
-    private var orderError: AppError?
     @ObservationIgnored let effects = EffectRunner()
     private let orders: any OrderService
     private unowned let router: any Router
@@ -51,13 +49,14 @@ public final class BasketViewModel {
         }
     }
 
-    /// State changes only here (R8). Count, total and the shown error follow the lines after every message.
+    /// State changes only here (R8). Count and total follow the lines after every message.
     private func update(_ message: Message) -> [Effect<Message>] {
         defer {
             state.count = state.lines.reduce(0) { $0 + $1.quantity }
             state.totalCents = state.lines.reduce(0) { $0 + $1.priceCents * $1.quantity }
-            state.error = state.lines.isEmpty ? nil : orderError
         }
+        // A failed order's error goes when the lines change (memory.md, "Order error after the lines change").
+        if case .action(let action) = message, action != .placeOrder { state.error = nil }
         switch message {
         case .action(.add(let productId, let name, let priceCents)):
             if let i = state.lines.firstIndex(where: { $0.productId == productId }) {
@@ -83,13 +82,13 @@ public final class BasketViewModel {
             return [{ [orders] in .placed(await orders.place(items: items)) }]
         case .placed(.success(let order)):
             state.placing = false
-            orderError = nil
+            state.error = nil
             state.lines = []
             router.orderPlaced(id: order.id)
             return []
         case .placed(.failure(let error)):
             state.placing = false
-            orderError = error
+            state.error = error
             return []
         }
     }
