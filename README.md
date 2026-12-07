@@ -52,7 +52,7 @@ nativestep/
 
 ## Status
 
-Version 0.2.0 is [released](https://github.com/admcilgin/nativestep/releases/latest): the CLI for macOS and Linux (arm64, x64), kits 0.2.3, and the skills plugin 0.2.1. Two apps were migrated autonomously with the skills: Basket (12/12 checkpoints) and a movie tracker (13/13), each passing the same tests on Flutter, iOS and Android. New apps start with `step-start`, with feature docs as the reference; `nativestep migrate finish` turns a finished migration into the same kind of project, and `nativestep status` tracks checkpoints and their gates.
+Version 0.2.1 is [released](https://github.com/admcilgin/nativestep/releases/latest): the CLI for macOS and Linux (arm64, x64), kits 0.2.3, and the skills plugin 0.2.1. Two apps were migrated autonomously with the skills: Basket (12/12 checkpoints) and a movie tracker (13/13), each passing the same tests on Flutter, iOS and Android. New apps start with `step-start`, with feature docs as the reference; `nativestep migrate finish` turns a finished migration into the same kind of project, and `nativestep status` tracks checkpoints and their gates.
 
 Still open ([PLAN.md](PLAN.md)): runs with an engineer for the approval gates (G0, G5) and a second independent architecture review (G4), and [GUIDE.md](GUIDE.md) followed end to end on a clean Mac. The install itself is checked: `install.sh` from the live site installs the CLI and the plugin into an empty home directory.
 
