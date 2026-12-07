@@ -35,7 +35,7 @@ export interface Status {
 
 export function status(args: Args): number {
   const project = loadProject();
-  const s = statusOf(project.root, project.config.app.name);
+  const s = statusOf(project.root, project.config.app.name, Object.keys(project.config.targets));
   if (args.flags.json) {
     console.log(JSON.stringify(s, null, 2));
     return 0;
@@ -68,7 +68,7 @@ export function status(args: Args): number {
   return 0;
 }
 
-export function statusOf(root: string, app: string): Status {
+export function statusOf(root: string, app: string, targets?: string[]): Status {
   const file = join(root, "spec/inventory.json");
   const inventory = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
   const screens: Screen[] = inventory.screens ?? [];
@@ -97,7 +97,9 @@ export function statusOf(root: string, app: string): Status {
 
   const tests: Status["tests"] = {};
   const results = join(root, ".nativestep/results");
-  for (const name of existsSync(results) ? readdirSync(results).filter((f) => f.endsWith(".xml")).sort() : []) {
+  // Results of a target no longer in nativestep.json (the reference after `migrate finish`) are stale.
+  const current = (f: string) => !targets || targets.includes(f.slice(0, -4).replace(/-device$/, ""));
+  for (const name of existsSync(results) ? readdirSync(results).filter((f) => f.endsWith(".xml") && current(f)).sort() : []) {
     const xml = readFileSync(join(results, name), "utf8");
     const suites = xml.match(/<testsuites\b[^>]*>/)?.[0] ?? "";
     const attr = (key: string) => Number(suites.match(new RegExp(`\\b${key}="(\\d+)"`))?.[1] ?? 0);
