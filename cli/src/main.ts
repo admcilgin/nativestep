@@ -31,6 +31,10 @@ const BOOLEANS = ["device", "json", "no-wait", "force", "screens", "features", "
 
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
+  if (command === undefined || ["help", "--help", "-h"].includes(command) || rest.includes("--help") || rest.includes("-h")) {
+    console.log(USAGE);
+    return command === undefined ? 2 : 0;
+  }
   if (command === "--version" || command === "version") {
     console.log(`nativestep ${pkg.version} (kits ${KITS_VERSION})`);
     return 0;

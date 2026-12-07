@@ -18,11 +18,16 @@ test("status sums up the inventory and the latest results", () => {
     ],
   }));
   writeFileSync(join(root, ".nativestep/results/ios.xml"), '<?xml version="1.0"?>\n<testsuites name="bun test" tests="15" failures="1" skipped="2">\n</testsuites>\n');
+  writeFileSync(join(root, ".nativestep/results/ios-device.xml"), '<testsuites tests="3">\n</testsuites>\n');
+  writeFileSync(join(root, ".nativestep/results/flutter.xml"), '<testsuites tests="46" failures="1">\n</testsuites>\n');
 
-  const s = statusOf(root, "Basket");
+  const s = statusOf(root, "Basket", ["ios", "android"]);
   expect(s.screens).toMatchObject({ total: 3, migrated: 1, inProgress: 1, pending: 1 });
   expect(s.features).toMatchObject({ total: 3, done: 1, checkpoints: { total: 4, done: 3 } });
   expect(s.tests.ios).toMatchObject({ tests: 15, failures: 1, skipped: 2 });
+  expect(s.tests["ios-device"]).toMatchObject({ tests: 3 });
+  // flutter is no longer a target (after `migrate finish`): its old result is not shown.
+  expect(Object.keys(s.tests).sort()).toEqual(["ios", "ios-device"]);
 });
 
 test("status reads each gate's Result line and names the next checkpoint", () => {

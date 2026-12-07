@@ -78,6 +78,8 @@ cd ../demo && bun "$NS/cli/src/main.ts" test _sample --target ios,android
 bun cli/src/main.ts init examples/native-sample --app Sample --ios-bundle-id dev.nativestep.sample --android-package dev.nativestep.sample --reference examples/flutter-sample --force
 ```
 
+In the examples `kits/` is a symlink to this repo's `kits/`, so a change to a kit is tested at once. To copy an example out of the repo, follow the link (`cp -RL`, `rsync -L`). Otherwise the copy's `kits/` points nowhere and `nativestep test` stops at `missing …/kits/test-sdk`.
+
 The Android target needs `JAVA_HOME` (Android Studio's bundled JDK works). Device runs (`--device`, and always for the Flutter reference) need a booted iOS simulator, a running Android emulator and XcodeGen; each target's `device.build` builds and installs the debug app.
 
 ```bash
