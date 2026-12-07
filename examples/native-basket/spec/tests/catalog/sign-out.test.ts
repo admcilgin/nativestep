@@ -50,3 +50,18 @@ test("signing in again shows the list from before, without fetching it", async (
   expect(app.state.products.map((p: { id: string }) => p.id)).toEqual(["tea", "mug"]);
   expect(app.state.loading).toBe(false);
 });
+
+// memory.md, "Basket across sign-out": the next user starts with an empty basket (the reference keeps it).
+test("signing out empties the basket", async () => {
+  const app = await session({ fixtures: ["auth/user", "catalog/products", "catalog/details"] });
+  await signIn(app);
+  await app.do("openProduct", { id: "tea" });
+  await app.precondition("ProductDetail", (s) => s.loading === false);
+  await app.do("addToBasket");
+  await app.do("goBack");
+  await app.do("signOut");
+  await app.do("signIn", { email: "ada@example.com", password: "secret" });
+  await app.precondition("ProductList");
+  await app.do("selectTab", { tab: "basket" });
+  expect(app.state).toEqual(expect.objectContaining({ lines: [], count: 0 }));
+});

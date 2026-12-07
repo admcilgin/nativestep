@@ -112,5 +112,5 @@ Checked on the iOS simulator (2026-11-20) with `spec/fixtures/reference/shop.jso
 
 ## Open questions
 
-- The basket survives sign-out and is shown to the next user who signs in on the device. Reproduce it, or clear the basket on sign-out in the native app?
-- A failed checkout's error stays on the basket after the lines change, until the next attempt. Reproduce it?
+- The basket survives sign-out and is shown to the next user who signs in on the device. Reproduce it, or clear the basket on sign-out in the native app? Answered (2026-12-07): clear it (memory.md).
+- A failed checkout's error stays on the basket after the lines change, until the next attempt. Reproduce it? Answered (2026-12-07): no, clear it when the lines change (memory.md).

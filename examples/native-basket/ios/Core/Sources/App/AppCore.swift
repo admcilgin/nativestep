@@ -42,8 +42,8 @@ public final class AppCore: Router, IntrospectionNodeProviding {
     public let tabs = TabNavigator(popsToRootOnReselect: true)
     public let products = StackNavigator()
     private let services: Services
-    /// The list, the basket and one detail per product live as long as AppCore, across sign-out, as the reference's
-    /// providers do (profile: Caching): signing in again shows them without fetching again.
+    /// The list and one detail per product live as long as AppCore, across sign-out, as the reference's providers do
+    /// (profile: Caching): signing in again shows them without fetching again. The basket does not (memory.md).
     private var details: [String: ProductDetailViewModel] = [:]
     private var productList: ProductListViewModel?
     @ObservationIgnored private lazy var basket = BasketViewModel(orders: services.orders, router: self)
@@ -63,10 +63,11 @@ public final class AppCore: Router, IntrospectionNodeProviding {
         tabs.reset(to: [("products", products), ("basket", basket)])
     }
 
-    /// Back to a clean sign-in form (memory.md, "Login after sign-in").
+    /// Back to a clean sign-in form and an empty basket (memory.md, "Login after sign-in", "Basket across sign-out").
     public func signOut() {
         user = nil
         login = LoginViewModel(auth: services.auth, router: self)
+        basket = BasketViewModel(orders: services.orders, router: self)
     }
 
     public func go(_ route: Route) {

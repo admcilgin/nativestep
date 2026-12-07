@@ -225,6 +225,14 @@ step-fix ölçütü tam karşılandı. Eski kodun denetiminde iki platformda bir
 
 Sıradaki adım: M7'ye geçmeden önce mühendisle M6'yı gözden geçir.
 
+İlerleme (2026-12-07): mühendis Basket'in geçici kararlarını verdi.
+- Çıkışta sepet temizleniyor; referans tutuyordu. Test `catalog/sign-out`.
+- Satırlar değişince sipariş hatası siliniyor. Test `basket/checkout-errors`.
+- Yüklenemeyen ürün yeniden açılınca yeniden yükleniyor; Retry butonu eklenmeyecek.
+- `search` dokümanı ve testleri onaylandı: cp1'de G0 `pass`.
+
+Yeni iki test referansta bilerek kırmızı. Headless iOS ve Android'de 69/69 geçiyor.
+
 ## M7 · Pilot göç
 
 - `examples/flutter-riverpod`'un tamamı ve ikinci uygulamanın 2–3 feature'ı taşınır.

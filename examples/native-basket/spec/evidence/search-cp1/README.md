@@ -4,7 +4,7 @@ Run on 2026-11-20 with step-feature, autonomous mode. This is the first feature 
 
 ## G0 · Tests against the doc
 
-Result: pending
+Result: pass — the engineer approved the doc and the tests (2026-12-07)
 
 `spec/tests/search/search.test.ts`, 7 tests, one per acceptance criterion (1–7). Criterion 8, no server call, is covered by every test: the fixtures have no search method, so a call would fail as `fixture_missing`. New fixture: `search/catalog` (Tea, Green tea, Mug, Teapot); the tests also reuse `catalog/restocked` and `catalog/slow-products`.
 
@@ -62,6 +62,4 @@ One review run, inline. The second, isolated run is missing because subagents ar
 
 Result: pending
 
-Skipped (autonomous). Pending for the engineer:
-- approve the tests against the doc (G0);
-- the doc itself, which was written in this session to stand in for a product document.
+Skipped (autonomous). The engineer approved the doc and the tests on 2026-12-07 (G0); approving the checkpoint itself is still pending.

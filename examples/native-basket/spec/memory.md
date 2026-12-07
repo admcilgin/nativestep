@@ -16,30 +16,28 @@ Engineer feedback and project decisions that depart from the defaults (ARCHITECT
 - Resolved in catalog cp4 (2026-11-20): `signOut` builds a fresh `LoginViewModel` on both platforms; tested in `catalog/sign-out.test.ts`.
 - ProductDetail stays `in_progress` after catalog is done: its `addToBasket` comes with basket cp1.
 
-## 2026-11-20 · Basket across sign-out (step-feature, basket cp1, provisional)
+## 2026-11-20 · Basket across sign-out (step-feature, basket cp1)
 
-- The basket survives sign-out on both platforms, as on the reference: AppCore keeps one `BasketViewModel` for its lifetime.
-- Provisional until the engineer answers the profile's open question (keep it for the next user, or clear it on sign-out). Clearing would be one line in `AppCore.signOut` plus a test in `catalog/sign-out.test.ts`.
+- At first the basket survived sign-out on both platforms, as on the reference.
+- Engineer, 2026-12-07: clear it, so the next user does not see it. `AppCore.signOut` builds a new `BasketViewModel` on both platforms; `catalog/sign-out.test.ts` covers it and fails on the reference by design.
 
-## 2026-11-20 · Order error after the lines change (step-feature, basket cp4, provisional)
+## 2026-11-20 · Order error after the lines change (step-feature, basket cp4)
 
-- A failed order's error stays on the Basket after the lines change, as on the reference.
+- At first a failed order's error stayed on the Basket after the lines change, as on the reference.
   - Emptying the basket hides it.
   - Adding a product shows it again.
-  - Placing again keeps it until the answer.
-- Both platforms keep it as `orderError` beside the lines and derive `error` in `update`.
-- Tested in `basket/checkout-errors.test.ts`.
-- Provisional until the engineer answers the profile's open question (reproduce it, or clear the error when the lines change). Clearing it would be one line in each platform's `update`, and the last test would change.
+  - Placing again keeps it until the answer (still true).
+- Engineer, 2026-12-07: clear it when the lines change. Both platforms keep the error in `state` only and clear it on `add`, `addOne` and `removeOne`; the last test in `basket/checkout-errors.test.ts` covers it and fails on the reference by design.
 
 ## 2026-11-20 · Features after the migration (step-feature, search cp1)
 
 - Product documents for new features live in `docs/features/<feature>.md`. Their acceptance criteria are the reference, and tests run on `ios,android` only.
-- `docs/features/search.md` was written in autonomous mode. The engineer still has to approve the doc, and the tests against it (G0 after the migration).
+- `docs/features/search.md` was written in autonomous mode. The engineer approved the doc and its tests on 2026-12-07 (G0).
 - The `flutter` target is still in `nativestep.json`. COMPONENTS.md says to remove it when the migration is done. That is the engineer's call, because the reference app is still useful for comparing older screens.
 
-## 2026-11-20 · Reopening a product that failed to load (step-fix, provisional)
+## 2026-11-20 · Reopening a product that failed to load (step-fix)
 
 - The reference keeps a failed product load for the session: the page says "Try again", but nothing can.
 - Native reopening a product whose load failed now loads it again on both platforms. Pages that loaded are still cached.
 - `catalog/product-detail-retry.test.ts` covers this and fails on the reference by design.
-- Provisional until the engineer decides. A Retry button on the error is the alternative, or an addition.
+- Engineer, 2026-12-07: keep it. No Retry button.
