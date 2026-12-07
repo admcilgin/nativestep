@@ -290,7 +290,7 @@ Sıradaki adım: M7'ye geçmeden önce mühendisle M6'yı gözden geçir.
 
 **Bitti:** temiz bir makinede rehberi izleyen biri, M5'teki ikinci uygulamada ilk checkpoint'e ulaşıyor.
 
-## M9 · Göçsüz başlangıç ve sürdürme
+## M9 · Göçsüz başlangıç ve sürdürme ✓
 
 - Sıfırdan uygulama: Flutter olmadan iki native proje ve özellik dokümanları
 - Göçün bitişi: referansı emekliye ayıran komut
@@ -308,6 +308,12 @@ Sıradaki adım: M7'ye geçmeden önce mühendisle M6'yı gözden geçir.
   3. step-screen'in ilk feature adımı şablonun Sample ve About ekranlarını uygulamadan kaldırmayı söylemiyordu; release uygulaması ulaşılamayan ekranlar taşıyordu. Artık söylüyor; Core'daki `Sample/` conformance testleri için kalıyor.
 
 - İlerleme: Thrift Snap saha denemesinin düzeltmeleri (#7) Android kit'inin `FixtureStore`'unu değiştirdi; kit'ler 0.2.3 oldu, böylece `kits update` ve `doctor` 0.2.2'deki projelere güncelleme olduğunu söylüyor. CLI 0.2.0 (`nativestep --version`); release etiketi `cli/package.json` ile eşleşmezse `release.yml` duruyor.
+
+- İlerleme (2026-12-07): göç sonrası deneme. `native-basket` ve `flutter-riverpod`'un bir kopyasında (repo dışında; repodaki örnekler göç yolunun örneği olarak kaldı) `nativestep migrate finish` çalıştı: bağlantı ve `flutter` hedefi kalktı, lint temiz, eski testler 68/68. Sonra yeni bir feature yalnızca dokümandan eklendi: `sort` (ürün listesi ve arama sonuçları fiyata göre; `docs/features/sort.md`, AC1–AC7, 8 test). G1 headless iki platformda 76/76, cihazda `sort/`, `catalog/` ve `search/` 34/34; G2 temiz, iki platformun debug ve release derlemesi geçiyor; G3 iki set geçerli, engelleyen fark yok; G4 tek koşu onay, ikincisi `pending`; G0 ve G5 mühendis onayı bekliyor. Dönenler (`1e2813d`):
+  1. `status` sonuç klasöründeki her `.xml`'i gösteriyordu; `migrate finish` sonrası eski `flutter` sonucu kalıyordu. Artık yalnızca `nativestep.json`'daki hedefler.
+  2. `--help` "needs a value" hatası veriyordu; artık kullanımı basıyor.
+  3. `migrate finish`'in önerdiği `flutter analyze` SDK'nın deprecation bilgileriyle exit 1 dönüyordu; artık `--no-fatal-infos`.
+  4. Örneklerin `kits/`'i bir symlink; repo dışına kopyalarken `-L` gerektiği README'ye yazıldı.
 
 **Bitti:** sıfırdan bir uygulama step-start'tan ilk checkpoint'e kadar gate'lerden geçiyor; göç edilmiş bir uygulama `migrate finish` sonrası yeni bir feature'ı dokümandan ekliyor.
 
