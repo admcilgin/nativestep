@@ -48,13 +48,17 @@ The list's app bar and Login after a failed sign-in and sign-out are in `shots/`
 
 ## G4 · Architecture review
 
-Result: pending — second isolated review missing
+Result: fail — the second isolated review asks for changes (2026-12-07); fixes pending
 
 One review run, inline. Verdict: approve, no findings.
 - R14: sign-out is a Router call, like `signedIn`, because it changes the session rather than a route.
 - R12: both platforms build a fresh Login and reuse the list, basket and details.
 - The `memory.md` note is now resolved.
 - note: the basket also survives sign-out, as on the reference. The profile's open question (keep or clear the basket for the next user) is still the engineer's. basket cp1 inherits it.
+
+Second review, isolated (2026-12-07), a separate agent that did not see the first verdict. Verdict: changes.
+
+- R4 (security): sign-out does not clear the bearer token. `APIClient`/`ApiClient` keep it, so later requests, including the next sign-in, carry the old `Authorization` header; the reference drops it. Fix: `AuthService.signOut()` on both platforms, real one clears the token, `AppCore.signOut` calls it.
 
 ## G5 · Engineer
 

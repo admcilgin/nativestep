@@ -50,13 +50,18 @@ The sets are valid. There are no blocking differences from the doc: the placehol
 
 ## G4 · Architecture review
 
-Result: pending — second isolated review missing
+Result: fail — the second isolated review asks for changes (2026-12-07); fixes pending
 
 One review run, inline. The second, isolated run is missing because subagents are not used in this session. Verdict: approve, no findings.
 - R8: `query` and `results` change only in `update`. On Android, the derived `results` are applied in `update` after `step`.
 - R12: the State fields, the action and its input schema, and the matching rule are the same on both platforms.
 - R9: the views read `query` and `results` and send `search`; the trimming in the message is formatting.
 - R4: no service was added; search is local.
+
+Second review, isolated (2026-12-07), a separate agent that did not see the first verdict. Verdict: changes.
+
+- R12: iOS matches with `range(of:options:.caseInsensitive)` (full Unicode folding, ß≈SS, composed é), Android with `contains(ignoreCase = true)`; non-ASCII searches differ and no test covers it. Fix: `[.caseInsensitive, .literal]` on iOS and a test with a non-ASCII name.
+- R9/R11: the "No products match" message trims the search text in the view, a copy of Core's rule that differs per platform (`.whitespacesAndNewlines` vs `trim()`). Fix: Core exposes the trimmed text in state.
 
 ## G5 · Engineer
 

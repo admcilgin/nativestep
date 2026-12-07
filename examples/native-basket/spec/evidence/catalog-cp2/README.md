@@ -55,13 +55,18 @@ Not shot: a refresh in progress. On the reference the indicator shows only while
 
 ## G4 · Architecture review
 
-Result: pending — second isolated review missing
+Result: fail — the second isolated review asks for changes (2026-12-07); fixes pending
 
 One review run, inline. Verdict: approve, no findings.
 - R8: `listShown` changes only in `update`, on both platforms.
 - R12: the node actions match on both platforms (`refresh` and `retry`), as do the rules for when each is offered.
 - note · R9: the iOS view waits for `state.loading` with a 100 ms poll inside `.refreshable`. The view sends nothing but `refresh`. The shortcut is commented in the code; replace it if more screens refresh.
 - note · android: the view reads `vm.listShown`, a plain property. It changes only in the same `update` call as `state`, so the view recomposes on the state emission.
+
+Second review, isolated (2026-12-07), a separate agent that did not see the first verdict. Verdict: changes.
+
+- R11/R7: `listShown` decides what is drawn and which actions are offered, but it is outside `State` (on Android not even in the StateFlow). An empty catalog refreshing and the first load look the same over the protocol. Fix: make it a `State` field on both platforms.
+- Note: `refresh` is offered while a refresh runs (a no-op); a failed refresh is handled but not tested.
 
 ## G5 · Engineer
 

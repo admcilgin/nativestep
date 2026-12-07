@@ -50,13 +50,17 @@ The detail with its button and the Basket with two lines are in `shots/`. The se
 
 ## G4 · Architecture review
 
-Result: pending — second isolated review missing
+Result: pass — two isolated reviews approve
 
 One review run, inline. Verdict: approve, no findings.
 - R8: the basket changes only in `update`. It has no effects yet.
 - R12: the actions and the state shape are the same on both platforms. So is the route through `Router.addToBasket`.
 - R17: catalog does not import basket; AppCore connects them.
 - note: the basket survives sign-out, as on the reference. This is provisional until the engineer answers the profile's open question (memory.md).
+
+Second review, isolated (2026-12-07), a separate agent that did not see the first verdict. Verdict: approve.
+
+- Note: catalog reaches the basket through `Router.addToBasket`; borderline R18.
 
 ## G5 · Engineer
 

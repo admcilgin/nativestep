@@ -52,7 +52,7 @@ The shots are in `shots/`: the "Order placed" dialog (`checkout-placing-an-order
 
 ## G4 · Architecture review
 
-Result: pending — second isolated review missing
+Result: fail — the second isolated review asks for changes (2026-12-07); fixes pending
 
 One review run, inline. The second, isolated run is missing because subagents are not used in this session.
 - First pass: changes, 1 finding.
@@ -66,6 +66,10 @@ One review run, inline. The second, isolated run is missing because subagents ar
   - The State fields, the Actions and the node tree match (R12).
   - Service, method and argument names match (R5).
   - The views only read state and send (R9).
+
+Second review, isolated (2026-12-07), a separate agent that did not see the first verdict. Verdict: changes.
+
+- R14: OrderPlaced opens through a custom `Router.orderPlaced(id:)` instead of `Router.go(.orderPlaced(id:))`. Fix: add the route on both platforms and drop the method.
 
 ## G5 · Engineer
 

@@ -233,6 +233,16 @@ Sıradaki adım: M7'ye geçmeden önce mühendisle M6'yı gözden geçir.
 
 Yeni iki test referansta bilerek kırmızı. Headless iOS ve Android'de 69/69 geçiyor.
 
+İlerleme (2026-12-07): ikinci, izole G4 koşusu yapıldı. Dört ayrı alt ajan, ilk kararı görmeden 12 checkpoint'i inceledi.
+- 5 checkpoint onaylandı: catalog cp1 ve cp3, basket cp1, cp2, cp4 ve cp5.
+- 7 checkpoint `changes` aldı.
+  - foundation cp1, auth cp1–cp2: R4, HTTP istemcisi tekil nesne; R9, hata metni ve fiyat biçimi Mobile'da.
+  - catalog cp2: R11, `listShown` State dışında.
+  - catalog cp4: R4, çıkışta bearer token silinmiyor (güvenlik).
+  - basket cp3: R14, OrderPlaced `Router.go` ile açılmıyor.
+  - search cp1: R12, iOS'ta Unicode harf eşlemesi farklı; R9, trim view'da.
+- İlk koşu bunların hepsini onaylamıştı. İki koşunun ayrışması, ikinci koşunun gerekli olduğunu gösteriyor. Düzeltmeler bekliyor.
+
 ## M7 · Pilot göç
 
 - `examples/flutter-riverpod`'un tamamı ve ikinci uygulamanın 2–3 feature'ı taşınır.

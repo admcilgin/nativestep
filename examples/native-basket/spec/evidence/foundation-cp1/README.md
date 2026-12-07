@@ -51,13 +51,18 @@ Second pass: no blocking differences.
 
 ## G4 · Architecture review
 
-Result: pending — second isolated review missing
+Result: fail — the second isolated review asks for changes (2026-12-07); fixes pending
 
 One review run, inline, not in an isolated context. The second, isolated run was not done; isolated runs need subagents, which this session runs only when the engineer asks.
 
 Verdict: approve, no findings.
 - note · R12: iOS drops the Login ViewModel after sign-in (`login = nil`); Android keeps `login` for the life of `AppCore`. This does not show today. At catalog cp4 (sign-out), Android would show the old form state. The cp4 tests must check that the form is empty after sign-out. Recorded in `spec/memory.md`.
 - note · R14: the views call `tabs.select` and `goBack`, the navigators' lent actions, as the template does.
+
+Second review, isolated (2026-12-07), a separate agent that did not see the first verdict. Verdict: changes.
+
+- R9: `errorMessage` and `formatPrice` live in Mobile (`ios/App/Shared/Formatting.swift`, `android/app/.../shared/Formatting.kt`); R9 and the profile put them in Core `Shared/`. Fix: move both into Core `Shared/`.
+- R4: the real HTTP client is a singleton (`APIClient.shared`, `object ApiClient`) with mutable token state. Fix: build one in the app's entry point and pass it to each real service.
 
 ## G5 · Engineer
 

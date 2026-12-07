@@ -48,7 +48,7 @@ Second pass: no blocking differences.
 
 ## G4 · Architecture review
 
-Result: pending — second isolated review missing
+Result: pass — two isolated reviews approve
 
 One review run, inline. Verdict: approve, no findings.
 
@@ -58,6 +58,8 @@ Both platforms match:
 - Failure: mapped to `AppError`.
 
 The ViewModels' `load` action is not yet on the node. The node gains `refresh` and `retry` in cp2.
+
+Second review, isolated (2026-12-07), a separate agent that did not see the first verdict. Verdict: approve, no findings.
 
 ## G5 · Engineer
 

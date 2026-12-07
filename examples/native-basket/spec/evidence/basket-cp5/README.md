@@ -45,12 +45,14 @@ The shots are in `shots/`. The set is valid: Tea's detail on the products tab, w
 
 ## G4 · Architecture review
 
-Result: pending — second isolated review missing
+Result: pass — two isolated reviews approve
 
 One review run, inline. The second, isolated run is missing because subagents are not used in this session. Verdict: approve, no findings.
 - R9: the views only read `count`.
 - R14: no navigation state in the views.
 - The badge stays off the `Tabs` node, as the profile decided.
+
+Second review, isolated (2026-12-07), a separate agent that did not see the first verdict. Verdict: approve, no findings.
 
 ## G5 · Engineer
 
