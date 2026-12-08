@@ -1,5 +1,6 @@
 package dev.nativestep.basket.basket
 
+import dev.nativestep.basket.app.Route
 import dev.nativestep.basket.app.Router
 import dev.nativestep.kit.AppError
 import dev.nativestep.kit.Effect
@@ -88,7 +89,7 @@ class BasketViewModel(
                 .onSuccess { order ->
                     _state.update { it.copy(placing = false) }
                     setLines(emptyList())
-                    router.orderPlaced(order.id)
+                    router.go(Route.OrderPlaced(order.id))
                 }
                 .onFailure { e -> _state.update { it.copy(placing = false, error = AppError.from(e)) } }
             emptyList()

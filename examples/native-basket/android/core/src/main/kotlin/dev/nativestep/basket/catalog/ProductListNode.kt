@@ -22,7 +22,7 @@ class ProductListNode(val vm: ProductListViewModel) : IntrospectionNode {
     private fun listActions(): List<NodeAction> {
         val s = vm.state.value
         return when {
-            vm.listShown -> {
+            s.listShown -> {
                 val ids = s.results.map { it.id }
                 val search = NodeAction("search", "Search", SearchInput.serializer(), InputSchema.obj("query" to InputSchema.string())) {
                     vm.send(ProductListViewModel.Action.Search(it.query))

@@ -64,13 +64,15 @@ Second pass: no blocking differences.
 
 ## G4 · Architecture review
 
-Result: pending — second isolated review missing
+Result: pass — two isolated reviews approve
 
 One review run, inline. Verdict: approve, no findings.
 - R14: the list sends `openProduct`, and AppCore pushes through `Router.go(.product(id:))`. The iOS rows are Buttons, not NavigationLinks, so the push happens in Core.
 - R12: the ViewModels, the node actions, the route and the detail cache are the same on both platforms.
 - note: the cache keeps a failed detail too. Reopening a gone product shows `not_found` without fetching again, as the reference's family provider does.
 - note · ios: whether tapping the already-selected tab calls the `TabView` selection setter is not checked on the device. The protocol path is tested. Android's `NavigationBarItem` always calls `select`.
+
+Second review, isolated (2026-12-07), a separate agent that did not see the first verdict. Verdict: approve, no findings.
 
 ## G5 · Engineer
 

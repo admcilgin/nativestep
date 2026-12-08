@@ -84,7 +84,7 @@ public final class BasketViewModel {
             state.placing = false
             state.error = nil
             state.lines = []
-            router.orderPlaced(id: order.id)
+            router.go(.orderPlaced(id: order.id))
             return []
         case .placed(.failure(let error)):
             state.placing = false

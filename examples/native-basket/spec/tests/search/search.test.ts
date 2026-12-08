@@ -70,3 +70,13 @@ test("search is not offered during the first load", async () => {
   await app.do("signIn", { email: "ada@example.com", password: "secret" }, (s) => s.loading === true);
   await app.unavailable("search");
 });
+
+// Criterion 1 beyond ASCII: both names and text are lowercased, then compared character by character, so both
+// platforms match the same names. Case folds (É → é); spelling does not (ß is not SS, a decomposed é is not é).
+test("non-ASCII names match by case only", async () => {
+  const app = await session({ fixtures: ["auth/user", "search/accents"] });
+  await list(app);
+  expect(ids((await app.do("search", { query: "CAFÉ" })).results)).toEqual(["cafe"]);
+  expect(ids((await app.do("search", { query: "STRASSE" })).results)).toEqual([]);
+  expect(ids((await app.do("search", { query: "café" })).results)).toEqual([]);
+});

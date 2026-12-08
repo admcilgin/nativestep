@@ -59,12 +59,16 @@ Both sets are valid. There are no blocking differences: on all three, the error 
 
 ## G4 · Architecture review
 
-Result: pending — second isolated review missing
+Result: pass — two isolated reviews approve
 
 One review run, inline. The second, isolated run is missing because subagents are not used in this session. Verdict: approve, no findings.
 - R8: `orderError` and `error` change only in `update`. On Android they change through `setLines`, which only `update` calls.
 - R12: on both platforms the error is derived in the same way, and the State fields and node actions are the same.
 - R9: the views only read `error`.
+
+Second review, isolated (2026-12-07), a separate agent that did not see the first verdict. Verdict: approve.
+
+- Note: the hidden `orderError` outside State is gone at HEAD (engineer decision, 2026-12-07).
 
 ## G5 · Engineer
 

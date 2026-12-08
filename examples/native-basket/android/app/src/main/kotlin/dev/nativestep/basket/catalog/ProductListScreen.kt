@@ -50,7 +50,7 @@ fun ProductListScreen(vm: ProductListViewModel) {
             windowInsets = WindowInsets(0),
         )
         when {
-            vm.listShown -> PullToRefreshBox(
+            state.listShown -> PullToRefreshBox(
                 isRefreshing = state.loading,
                 onRefresh = { vm.send(ProductListViewModel.Action.Refresh) },
                 modifier = Modifier.fillMaxSize(),
@@ -68,7 +68,7 @@ fun ProductListScreen(vm: ProductListViewModel) {
                     }
                     when {
                         state.products.isEmpty() -> item { Text("No products yet.", Modifier.padding(24.dp)) }
-                        state.results.isEmpty() -> item { Text("No products match \"${state.query.trim()}\".", Modifier.padding(24.dp)) }
+                        state.results.isEmpty() -> item { Text("No products match \"${vm.searchText}\".", Modifier.padding(24.dp)) }
                     }
                     items(state.results, key = { it.id }) { product ->
                         ListItem(

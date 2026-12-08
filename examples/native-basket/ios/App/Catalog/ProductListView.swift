@@ -6,12 +6,12 @@ struct ProductListView: View {
 
     var body: some View {
         Group {
-            if vm.listShown {
+            if vm.state.listShown {
                 Group {
                     if vm.state.products.isEmpty {
                         message("No products yet.")
                     } else if vm.state.results.isEmpty {
-                        message("No products match \"\(vm.state.query.trimmingCharacters(in: .whitespacesAndNewlines))\".")
+                        message("No products match \"\(vm.searchText)\".")
                     } else {
                         List(vm.state.results, id: \.id) { product in
                             // A button, not a NavigationLink: the push happens in Core (R14); the chevron is drawn here.

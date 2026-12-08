@@ -49,7 +49,7 @@ Not covered: the network error. It uses the same view path as unauthorized, with
 
 ## G4 · Architecture review
 
-Result: pending — second isolated review missing
+Result: pass — the second isolated review's findings are fixed (2026-12-07); the fixes were not reviewed a third time
 
 One review run, inline (see foundation-cp1). Verdict: approve, no findings.
 
@@ -61,6 +61,14 @@ Both platforms match:
 - Error: mapped to `AppError` and shown through `errorMessage`.
 
 `router.signedIn` is called from `update` on both platforms, through the `Router` protocol (R14).
+
+Second review, isolated (2026-12-07), a separate agent that did not see the first verdict. Verdict: changes.
+
+- R4: `HTTPAuthService`/`HttpAuthService` use the singleton client. Fix: take the client in the constructor (same fix as foundation).
+- R9: Login maps error codes to text with the Mobile-side `errorMessage`. Fix: use it from Core once foundation's fix moves it.
+- Note (security, minor): Android LoginScreen keeps the password in `rememberSaveable`, so it can land in the saved-instance Bundle. Prefer `remember`.
+
+Fixed (2026-12-07): The real auth service takes the client in its constructor; Login uses Core's `errorMessage`; Android keeps the password in `remember`, not `rememberSaveable`.
 
 ## G5 · Engineer
 

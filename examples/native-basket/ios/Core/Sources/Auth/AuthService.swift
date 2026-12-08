@@ -15,4 +15,6 @@ public struct User: Codable, Equatable, Sendable {
 /// Names and parameters match the fixtures and the Android service exactly (R5).
 public protocol AuthService: Sendable {
     func signIn(email: String, password: String) async -> Result<User, AppError>
+    /// Forgets the session's credentials, so no later request carries them.
+    func signOut() async
 }

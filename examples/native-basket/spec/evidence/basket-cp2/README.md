@@ -46,11 +46,13 @@ The basket after "add one" and the emptied basket are in `shots/`. The sets are 
 
 ## G4 · Architecture review
 
-Result: pending — second isolated review missing
+Result: pass — two isolated reviews approve
 
 One review run, inline. Verdict: approve, no findings.
 - R8: the quantities change only in `update`; count and total are recomputed there.
 - R12: the actions, the input schema and the removal at zero are the same on both platforms.
+
+Second review, isolated (2026-12-07), a separate agent that did not see the first verdict. Verdict: approve, no findings.
 
 ## G5 · Engineer
 
