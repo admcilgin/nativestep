@@ -244,6 +244,8 @@ Yeni iki test referansta bilerek kırmızı. Headless iOS ve Android'de 69/69 ge
 - İlk koşu bunların hepsini onaylamıştı. İki koşunun ayrışması, ikinci koşunun gerekli olduğunu gösteriyor.
 - Düzeltmeler aynı gün yapıldı. Yedi checkpoint'te G4 artık `pass`, ama düzeltmeler üçüncü bir koşuyla incelenmedi. Headless 70/70, cihazda 55/55, iki platformun release derlemesi geçiyor.
 
+İlerleme (2026-12-08): mühendis search cp1'i onayladı (G5 `pass`). `nativestep status` artık dikkat isteyen checkpoint göstermiyor.
+
 ## M7 · Pilot göç
 
 - `examples/flutter-riverpod`'un tamamı ve ikinci uygulamanın 2–3 feature'ı taşınır.
