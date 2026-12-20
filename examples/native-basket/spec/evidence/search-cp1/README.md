@@ -67,6 +67,6 @@ Fixed (2026-12-07): Both platforms lowercase name and text and compare them lite
 
 ## G5 · Engineer
 
-Result: pending
+Result: pass — the engineer approved the checkpoint (2026-12-08)
 
-Skipped (autonomous). The engineer approved the doc and the tests on 2026-12-07 (G0); approving the checkpoint itself is still pending.
+The engineer reviewed the shots, the matching rule (including non-ASCII names) and the gate results, and approved without feedback. The doc and the tests were approved on 2026-12-07 (G0).
