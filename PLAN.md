@@ -361,12 +361,11 @@ Yeni iki test referansta bilerek kırmızı. Headless iOS ve Android'de 69/69 ge
 | Şablonun yapısı | `templates/` projenin köküne bire bir eşleniyor; `examples/native-sample` bundan üretiliyor | Tek kaynak: şablonla örnek arasında kayma olmuyor. | 2026-11-10 |
 | Lint yöntemi | Yorumları boşaltılmış kaynakta metin kalıpları; Swift ve Kotlin parser'ı yok | Kurallar ad, import, çağrı ve klasör düzeyinde; parser iki platform için ağır bir bağımlılık olurdu. Tip gerektiren bir kural gelirse yeniden bakılır. | 2026-11-10 |
 | Modal ve sekme ağacı | Bir navigator'ın çocuğu ekrandaki dal: yığının tepesi, seçili sekme ya da açık modal | Modal açıkken altındaki sekmelerin ve yığınların ödünç action'ları kullanılamıyor; ekranda olanla protokolde görünen aynı. | 2026-11-10 |
+| UI review modeli | G3'ü kodu yazan model yapıyor; ayrı bir vision modeli yok | Ek bir model ve kurulum gerekmiyor; `step-ui-review` geçerlilik ve önem kuralları sabit. | 2026-12-21 |
 
 ## Açık kararlar
 
-| Karar | Önerim | En geç |
-|---|---|---|
-| UI review modeli | Kodu yazan modelden farklı bir vision modeli | M6 |
+Yok.
 
 ## Riskler
 

@@ -1,5 +1,5 @@
 // `bun cli/release.ts [target...]` (COMPONENTS.md §1): one archive per platform in dist/,
-// nativestep-<target>.tar.gz holding bin/nativestep (bun build --compile) and the committed kits/ and templates/.
+// nativestep-<target>.tar.gz holding bin/nativestep (bun build --compile) and the committed LICENSE, kits/ and templates/.
 import { $ } from "bun";
 import { join } from "node:path";
 
@@ -15,7 +15,7 @@ for (const target of targets) {
   await $`rm -rf ${out} && mkdir -p ${out}`;
   await $`bun build --compile --target=bun-${target} ${join(import.meta.dir, "src/main.ts")} --outfile ${join(out, "bin/nativestep")}`.quiet();
   // HEAD, not the working tree: a release holds only committed files, with their modes (gradlew).
-  await $`git -C ${repo} archive HEAD kits templates | tar -x -C ${out}`;
+  await $`git -C ${repo} archive HEAD LICENSE kits templates | tar -x -C ${out}`;
   await $`tar -czf ${join(dist, `${name}.tar.gz`)} -C ${dist} ${name}`;
   console.log(`dist/${name}.tar.gz`);
 }
