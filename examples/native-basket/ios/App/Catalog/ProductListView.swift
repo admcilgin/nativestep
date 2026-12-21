@@ -43,12 +43,25 @@ struct ProductListView: View {
         }
         .navigationTitle("Products")
         .toolbar {
+            // Shown with the search field, as the doc asks.
+            if vm.state.listShown {
+                Menu("Sort", systemImage: "arrow.up.arrow.down") {
+                    Picker("Sort", selection: sort) {
+                        ForEach(Core.SortOrder.allCases, id: \.self) { Text(sortLabel($0)).tag($0) }
+                    }
+                }
+                .accessibilityLabel("Sort")
+            }
             Button("Sign out", systemImage: "rectangle.portrait.and.arrow.right") { vm.send(.signOut) }
         }
     }
 
     private var query: Binding<String> {
         Binding(get: { vm.state.query }, set: { vm.send(.search(query: $0)) })
+    }
+
+    private var sort: Binding<Core.SortOrder> {
+        Binding(get: { vm.state.sort }, set: { vm.send(.sort(order: $0)) })
     }
 
     private func message(_ text: String) -> some View {

@@ -13,8 +13,9 @@ public final class ProductListViewModel {
 
     public struct State: Codable, Equatable, Sendable {
         public var products: [Item] = []
-        /// The search as typed, and the products it shows, in catalog order (docs/features/search.md).
+        /// The search as typed, the chosen order, and the products they show (docs/features/search.md, sort.md).
         public var query = ""
+        public var sort = SortOrder.catalog
         public var results: [Item] = []
         public var loading = false
         public var error: AppError?
@@ -26,6 +27,7 @@ public final class ProductListViewModel {
         case load, refresh, retry
         case openProduct(id: String)
         case search(query: String)
+        case sort(order: SortOrder)
         case signOut
     }
 
@@ -60,11 +62,21 @@ public final class ProductListViewModel {
         defer {
             // Both lowercased, then compared code unit by code unit (`.literal`), as on Android (R12).
             let text = searchText.lowercased()
-            state.results = text.isEmpty ? state.products : state.products.filter { $0.name.lowercased().range(of: text, options: .literal) != nil }
+            let found = text.isEmpty ? state.products : state.products.filter { $0.name.lowercased().range(of: text, options: .literal) != nil }
+            // Stable: the index breaks price ties, so equal prices keep catalog order.
+            let indexed = found.enumerated()
+            switch state.sort {
+            case .catalog: state.results = found
+            case .priceLowHigh: state.results = indexed.sorted { ($0.element.priceCents, $0.offset) < ($1.element.priceCents, $1.offset) }.map(\.element)
+            case .priceHighLow: state.results = indexed.sorted { ($1.element.priceCents, $0.offset) < ($0.element.priceCents, $1.offset) }.map(\.element)
+            }
         }
         switch message {
         case .action(.search(let query)):
             state.query = query
+            return []
+        case .action(.sort(let order)):
+            state.sort = order
             return []
         case .action(.openProduct(let id)):
             router.go(.product(id: id))
@@ -92,4 +104,9 @@ public final class ProductListViewModel {
             return []
         }
     }
+}
+
+/// The product list's order (docs/features/sort.md). Serialized as its raw name, as on Android (R12).
+public enum SortOrder: String, Codable, CaseIterable, Sendable {
+    case catalog, priceLowHigh, priceHighLow
 }

@@ -1,0 +1,14 @@
+{
+  "services": {
+    "ProductService": {
+      "list": [{ "result": [
+        { "id": "mug", "name": "Mug", "priceCents": 1200 },
+        { "id": "tea", "name": "Tea", "priceCents": 450 },
+        { "id": "pot", "name": "Teapot", "priceCents": 3400 },
+        { "id": "cup", "name": "Tea cup", "priceCents": 450 },
+        { "id": "green", "name": "Green tea", "priceCents": 600 }
+      ] }],
+      "detail": [{ "args": { "id": "tea" }, "result": { "id": "tea", "name": "Tea", "priceCents": 450 } }]
+    }
+  }
+}

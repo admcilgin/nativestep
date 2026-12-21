@@ -11,6 +11,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
 
+/** The order the products are shown in (docs/features/sort.md). Same names on iOS (R12). */
+@Serializable
+enum class SortOrder { catalog, priceLowHigh, priceHighLow }
+
 /** The products tab's first screen. It loads the list as soon as it exists, as the reference does when it is shown. */
 class ProductListViewModel(
     private val products: ProductService,
@@ -26,6 +30,8 @@ class ProductListViewModel(
         /** The search as typed, and the products it shows, in catalog order (docs/features/search.md). */
         val query: String = "",
         val results: List<Item> = emptyList(),
+        /** The chosen order, applied to the results after the search; kept across refreshes. */
+        val sort: SortOrder = SortOrder.catalog,
         val loading: Boolean = false,
         val error: AppError? = null,
         /** True while a loaded list is on screen, empty or not, refreshing or not. Decides `refresh` against no action. */
@@ -38,6 +44,7 @@ class ProductListViewModel(
         data object Retry : Action
         data class OpenProduct(val id: String) : Action
         data class Search(val query: String) : Action
+        data class Sort(val order: SortOrder) : Action
         data object SignOut : Action
     }
 
@@ -62,17 +69,29 @@ class ProductListViewModel(
         update(message).forEach { effect -> effects.run(effect) { handle(it) } }
     }
 
-    /** State changes only here (R8). The results follow the products and the search after every message. */
+    /** State changes only here (R8). The results follow the products, the search and the order after every message. */
     private fun update(message: Message): List<Effect<Message>> = step(message).also {
         // Both lowercased, then compared char by char, as on iOS (R12).
         val text = searchText.lowercase()
-        _state.update { s -> s.copy(results = if (text.isEmpty()) s.products else s.products.filter { it.name.lowercase().contains(text) }) }
+        _state.update { s ->
+            val found = if (text.isEmpty()) s.products else s.products.filter { it.name.lowercase().contains(text) }
+            // sortedBy is stable: equal prices keep catalog order.
+            s.copy(results = when (s.sort) {
+                SortOrder.catalog -> found
+                SortOrder.priceLowHigh -> found.sortedBy { it.priceCents }
+                SortOrder.priceHighLow -> found.sortedByDescending { it.priceCents }
+            })
+        }
     }
 
     private fun step(message: Message): List<Effect<Message>> = when (message) {
         is Message.Act -> when (val action = message.action) {
             is Action.Search -> {
                 _state.update { it.copy(query = action.query) }
+                emptyList()
+            }
+            is Action.Sort -> {
+                _state.update { it.copy(sort = action.order) }
                 emptyList()
             }
             is Action.OpenProduct -> {

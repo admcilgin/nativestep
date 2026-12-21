@@ -15,3 +15,12 @@ public func errorMessage(_ error: AppError) -> String {
 public func formatPrice(_ cents: Int) -> String {
     "$\(cents / 100).\(String(format: "%02d", cents % 100))"
 }
+
+/// The sort control's label for each order (docs/features/sort.md).
+public func sortLabel(_ order: SortOrder) -> String {
+    switch order {
+    case .catalog: "Catalog order"
+    case .priceLowHigh: "Price: low to high"
+    case .priceHighLow: "Price: high to low"
+    }
+}
