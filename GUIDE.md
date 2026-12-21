@@ -48,6 +48,14 @@ Without the `claude` command on `PATH`, the script prints the two commands to ru
 /plugin install nativestep@nativestep
 ```
 
+To check that the skills are installed:
+
+```bash
+claude plugin list
+```
+
+`nativestep@nativestep` should be listed as enabled. Open a new Claude Code session after installing: a session that was already open does not have the skills. In the new one, typing `/nativestep` lists them (`/nativestep:step-start` and the rest).
+
 Then check the machine:
 
 ```bash
