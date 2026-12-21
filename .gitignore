@@ -20,5 +20,6 @@ local.properties
 !/examples/native-basket/ios/
 !/examples/native-basket/android/
 !/examples/native-basket/kits
+!/examples/native-basket/docs/
 /examples/native-basket/spec/*/_sample/
 dist/

@@ -246,6 +246,8 @@ Yeni iki test referansta bilerek kırmızı. Headless iOS ve Android'de 69/69 ge
 
 İlerleme (2026-12-08): mühendis search cp1'i onayladı (G5 `pass`). `nativestep status` artık dikkat isteyen checkpoint göstermiyor.
 
+İlerleme (2026-12-21): `sort` feature'ı `docs/features/sort.md`'den, iOS ve Android iki alt ajanla paralel yazıldı (M6'nın üçüncü ölçütü). G1 headless iki platformda tam yeşil, cihazda `sort/ search/ catalog/` 36/36; G2 temiz; shot'lar alındı. Açık: sort için G4 (iki izole koşu), G0 ve G5 mühendis onayı, iOS'ta menünün cihazda bir kez denenmesi. `docs/features/` `.gitignore`'a takılıyordu, `search.md` hiç commit'lenmemişti; düzeltildi.
+
 ## M7 · Pilot göç
 
 - `examples/flutter-riverpod`'un tamamı ve ikinci uygulamanın 2–3 feature'ı taşınır.
@@ -274,6 +276,7 @@ Yeni iki test referansta bilerek kırmızı. Headless iOS ve Android'de 69/69 ge
 - watchlist cp3 bitti: ana ekran widget'ı iki platformda; kaynağın widget kodu olduğu gibi taşındı, Core'un çağrısı birim testli. Referans bu çağrıyı fixture dışında yaptığı için davranış testi yok; cihazda uçtan uca görüldü.
 - İkinci uygulama tamam: 5/5 ekran, 4/4 feature, 13/13 checkpoint; 45 test flutter, iOS ve Android cihazda geçiyor.
 - Kalan: mühendisli bir koşu (`memory.md`'deki onaylar, oturum kapanınca listenin kalması sorusu); her checkpoint'te eksik olan ikinci bağımsız G4.
+- İlerleme (2026-12-21): movie-tracker'ın 13 checkpoint'i ikinci, izole G4'ten geçti; 6'sının bulguları düzeltildi (Keychain yazma kontrolü, Android'de şifre Bundle'a girmiyor, `allowBackup=false`, `+` kodlaması, fsync, R7/R8/R9/R11). Mühendis kararı: çıkışta film listesi, izleme listesi ve widget temizleniyor. Headless 63/63; cihaz koşusu yapılmadı. movie-tracker git dışında; yedek `movie-tracker-native.bak-2026-12-21`.
 
 ## M8 · Paketleme
 
@@ -284,7 +287,7 @@ Yeni iki test referansta bilerek kırmızı. Headless iOS ve Android'de 69/69 ge
 
 - İlerleme: `nativestep kits update [--dry-run]` geldi. Repo'nun kit sürümü `kits/VERSION`'da (0.2.0: tamsayı şemalarında `oneOf`); `init` bunu `nativestep.json`'a yazar, `kits update` kopyayı repo'yla eşitler, build çıktısına dokunmaz, sürümü ilerletir. movie-tracker 0.1.0'dan 0.2.0'a geçti (dosyalar zaten aynıydı). Basket'in `kits/`'i repo'ya symlink; komut onu reddeder.
 
-- İlerleme: Claude Code plugin'i geldi. Repo kökündeki `.claude-plugin/plugin.json` ve aynı yerde `marketplace.json` (repo kendi marketplace'i); `claude plugin validate` iki dosyayı da geçiriyor, `claude --plugin-dir .` dokuz skill'i yüklüyor (her oturuma ~935 token). Açık karar: lisans. Repo'da LICENSE yok; plugin dizinine göndermek için gerekiyor, seçimi mühendisin.
+- İlerleme: Claude Code plugin'i geldi. Repo kökündeki `.claude-plugin/plugin.json` ve aynı yerde `marketplace.json` (repo kendi marketplace'i); `claude plugin validate` iki dosyayı da geçiriyor, `claude --plugin-dir .` dokuz skill'i yüklüyor (her oturuma ~935 token). Lisans: MIT (2026-12-21, mühendis kararı); `LICENSE` ve `plugin.json`'da `license`.
 
 - İlerleme: binary'ler geldi. `bun cli/release.ts` her platform için `dist/nativestep-<target>.tar.gz` üretiyor: `bin/nativestep` (`bun build --compile`) ve yanında commit'li `kits/` ile `templates/`. Binary kit'leri ve şablonları kendi yanında arıyor; oturum daemon'u kendini binary olarak yeniden başlatıyor. darwin-arm64 arşivi repo dışında denendi: `init`, `kits update`, `lint`, `_sample` testleri (iOS ve Android 15/15), `session start/ls/stop`. `v*` etiketi CI'da arşivleri bir GitHub release'e ekliyor (`release.yml`); ilk etiketi atmak mühendisin işi. Release çıkınca şablondaki `parity.yml` CLI'yi checkout yerine release'ten alabilir.
 - İlerleme: ilk release çıktı (v0.1.0, dört arşiv). Arşiv `gh` ile indirilip denendi: `init` kit 0.2.2 yazıyor, `lint` temiz. Binary yalnızca ad-hoc imzalı; tarayıcıyla indirilince macOS karantinaya alıyor, bu yüzden GUIDE `curl` ile indiriyor. Şablondaki `parity.yml` CLI'yi artık son release'ten alıyor.
@@ -364,7 +367,6 @@ Yeni iki test referansta bilerek kırmızı. Headless iOS ve Android'de 69/69 ge
 | Karar | Önerim | En geç |
 |---|---|---|
 | UI review modeli | Kodu yazan modelden farklı bir vision modeli | M6 |
-| İkinci pilot uygulama | BLoC kullanan, 10–20 ekranlı açık kaynak bir uygulama | M5 |
 
 ## Riskler
 

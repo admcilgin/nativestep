@@ -13,7 +13,7 @@ class ProductListNode(val vm: ProductListViewModel) : IntrospectionNode {
     override fun state(): JsonElement = NodeJson.encodeToJsonElement(vm.state.value)
 
     /**
-     * `search`, `openProduct` for the products shown and `refresh` while the list is shown, `retry` while the error is;
+     * `search` and `sort`, `openProduct` for the products shown and `refresh` while the list is shown, `retry` while the error is;
      * nothing during the first load or a retry. `signOut` is always there.
      */
     override val actions: List<NodeAction>
@@ -27,9 +27,13 @@ class ProductListNode(val vm: ProductListViewModel) : IntrospectionNode {
                 val search = NodeAction("search", "Search", SearchInput.serializer(), InputSchema.obj("query" to InputSchema.string())) {
                     vm.send(ProductListViewModel.Action.Search(it.query))
                 }
+                val sort = NodeAction("sort", "Sort", SortInput.serializer(),
+                    InputSchema.obj("order" to InputSchema.string(oneOf = SortOrder.entries.map { it.name }))) {
+                    vm.send(ProductListViewModel.Action.Sort(it.order))
+                }
                 val open = NodeAction("openProduct", "Open product", OpenProductInput.serializer(),
                     InputSchema.obj("id" to InputSchema.string(oneOf = ids))) { vm.send(ProductListViewModel.Action.OpenProduct(it.id)) }
-                listOf(search) + (if (ids.isEmpty()) emptyList() else listOf(open)) +
+                listOf(search, sort) + (if (ids.isEmpty()) emptyList() else listOf(open)) +
                     NodeAction("refresh", "Refresh") { vm.send(ProductListViewModel.Action.Refresh) }
             }
             s.error != null && !s.loading -> listOf(NodeAction("retry", "Retry") { vm.send(ProductListViewModel.Action.Retry) })
@@ -43,3 +47,6 @@ data class OpenProductInput(val id: String)
 
 @Serializable
 data class SearchInput(val query: String)
+
+@Serializable
+data class SortInput(val order: SortOrder)
