@@ -229,21 +229,23 @@ const checkpointLines = (feature, test, ref) => [
   ...(ref
     ? [[`$ nativestep test ${feature}/ --target flutter`, { t: { flutter: "run" }, g: { 0: "run" } }],
        ["✓ flutter   4 pass", { t: { flutter: "pass" }, g: { 0: "pass" } }]]
-    : [["# G0: you check every AC has a test", { g: { 0: "pend" } }],
-       ["✓ tests approved against the doc", { g: { 0: "pass" } }]]),
-  ["# step-screen builds iOS, then Android", { add: [[`ios/Core/Sources/${cap(feature)}/`, "Swift"], [`android/core/…/${feature}/`, "Kotlin"]] }],
+    : [["$ nativestep status --features", { g: { 0: "run" } }],
+       [`✓ ${feature}  criteria tested, none without a test`, { g: { 0: "pass" } }]]),
+  ["# step-screen builds iOS and Android, side by side", { add: [[`ios/Core/Sources/${cap(feature)}/`, "Swift"], [`android/core/…/${feature}/`, "Kotlin"]] }],
   [`$ nativestep test ${feature}/ --target ios,android`, { t: { ios: "run", android: "run" }, g: { 1: "run" } }],
   ["✓ ios       4 pass", { t: { ios: "pass" } }],
   ["✓ android   4 pass", { t: { android: "pass" }, g: { 1: "pass" } }],
   ["$ nativestep lint", { g: { 2: "run" } }],
   ["✓ no violations", { g: { 2: "pass" } }],
+  ...(ref ? [] : [[`✓ committed: ${feature} cp1`]]),
+].concat(ref ? [
   [`$ nativestep shot ${feature}/${test}.test.ts --target ${ref ? "flutter," : ""}ios,android`, { g: { 3: "run" } }],
   [`✓ step-ui-review: no blocking difference from the ${ref ? "Flutter app" : "design"}`, { g: { 3: "pass" } }],
   ["# step-arch-review: two isolated reviews", { g: { 4: "run" } }],
   ["✓ 2 of 2 approve", { g: { 4: "pass" } }],
   ["… waiting for your approval (G5)", { g: { 5: "pend" } }],
   ["✓ approved, committed", { g: { 5: "pass" }, add: [[`spec/evidence/${feature}-cp1/`, "gate results"]] }],
-];
+] : []);
 function cap(s) { return s[0].toUpperCase() + s.slice(1); }
 
 const SCENARIOS = {
@@ -325,14 +327,14 @@ const SCENARIOS = {
   },
 
   new: {
-    intro: "Without a Flutter app, the feature docs are the reference. Their numbered acceptance criteria become the tests, and you approve the tests against the doc.",
+    intro: "Without a Flutter app, the feature docs are the reference. Their numbered acceptance criteria become the tests. Checkpoints do not wait for you: you approve each feature once, when it closes.",
     start: { files: [], t: { flutter: "off", ios: "off", android: "off" } },
     steps: [
       {
         skill: "step-start", title: "Describe the app",
-        text: "Asks what the app is for and what ships first, creates both native projects, and writes one feature doc per feature: screens, service calls and numbered acceptance criteria.",
+        text: "Asks what the app is for and what ships first, creates both native projects, and writes the first two feature docs: screens, service calls and numbered acceptance criteria. Later features get their doc when their turn comes.",
         say: "Start a new nativestep app for a habit tracker",
-        decide: "The app name, bundle id, package and location; what the app is for and what ships first. Then approve each doc, its Decision: lines first.",
+        decide: "The app name, bundle id, package and location; what the app is for and what ships first. Then approve the two docs, their Decision: lines first.",
         preview: ["docs/features/habits.md", `## Acceptance criteria
 
 - AC1: The list shows today's habits; done ones are checked.
@@ -344,10 +346,10 @@ const SCENARIOS = {
         lines: [
           ["$ nativestep init ./habits --app Habits --ios-bundle-id com.example.habits --android-package com.example.habits", { add: [["habits/", "new app"], ["habits/ios/", "SwiftUI"], ["habits/android/", "Compose"], "habits/spec/"], t: { ios: "idle", android: "idle" } }],
           ["✓ both projects created from the templates, with the kits"],
-          ["# one doc per feature", { add: [["habits/docs/features/foundation.md", "shell, tabs"], ["habits/docs/features/habits.md", "AC1–AC4"], ["habits/docs/features/reminders.md", "later"]] }],
+          ["# a doc for the shell and for the first feature", { add: [["habits/docs/features/foundation.md", "shell, tabs"], ["habits/docs/features/habits.md", "AC1–AC4"], ["habits/docs/features/README.md", "next: reminders"]] }],
           ["# optional: your design exports, named by state", { add: [["habits/docs/design/habits/", "G3 compares"]] }],
           ["# the screen list", { add: [["habits/spec/inventory.json", "screens"]] }],
-          ["… waiting for your approval of each doc"],
+          ["… waiting for your approval of the two docs"],
         ],
       },
       {
@@ -360,31 +362,46 @@ const SCENARIOS = {
           ["$ nativestep status"],
           ["foundation  0/1 checkpoints"],
           ["habits      0/2 checkpoints"],
-          ["reminders   0/2 checkpoints"],
           ["next: foundation cp1"],
         ],
       },
       {
-        skill: "step-feature", title: "One checkpoint through the gates",
-        text: "Tests are written from the acceptance criteria. There is no reference to run them on, so G0 is you approving them against the doc. Then both native apps must pass them.",
-        say: "Build habits cp1",
-        decide: "Approve the tests against the doc (G0) and the checkpoint (G5).",
+        skill: "step-feature", title: "A checkpoint: tests, both apps, lint",
+        text: "Tests are written from the acceptance criteria, and status checks that each criterion has one. Then both native apps must pass them, lint must be clean, and the checkpoint is committed. The next one starts right away.",
+        say: "Build habits",
+        decide: "Nothing. Checkpoints do not wait for you.",
         reset: true,
         lines: checkpointLines("habits", "list", false).map(([t, fx]) => [t, fx && fx.add ? { ...fx, add: fx.add.map(([p, n]) => ["habits/" + p, n]) } : fx]),
       },
       {
+        skill: "step-feature", title: "Close the feature",
+        text: "When the feature's last checkpoint is done, the expensive gates run once for all of it: the tests on the devices, screenshots against the design, one architecture review, and your approval.",
+        say: "(continues by itself)",
+        decide: "Approve the feature (G5): the running app, and the tests against the doc. nativestep report is the page to review from.",
+        lines: [
+          ["$ nativestep test habits/ --target ios,android --device", { t: { ios: "run", android: "run" }, g: { 1: "run" } }],
+          ["✓ ios 8 pass · android 8 pass, on the devices", { t: { ios: "pass", android: "pass" }, g: { 1: "pass" } }],
+          ["$ nativestep shot habits/list.test.ts --target ios,android", { g: { 3: "run" } }],
+          ["✓ step-ui-review: no blocking difference from the design", { g: { 3: "pass" } }],
+          ["# step-arch-review: one isolated review of the feature's diff", { g: { 4: "run" } }],
+          ["✓ approve", { g: { 4: "pass" } }],
+          ["$ nativestep report", { add: [["habits/.nativestep/report.html", "what was done"]] }],
+          ["… waiting for your approval (G5)", { g: { 5: "pend" } }],
+          ["✓ approved, committed", { g: { 5: "pass" }, add: [["habits/spec/evidence/habits/", "gate results"]] }],
+        ],
+      },
+      {
         skill: "nativestep status", title: "See where things stand",
-        text: "Each gate's result is written to the checkpoint's evidence. status reads it and names the next checkpoint.",
+        text: "The gate results are written to the feature's evidence at its close. status reads them and counts the acceptance criteria that have a test.",
         say: "Where are we?",
         decide: "Nothing. Pending approvals and failed gates show up under attention.",
         lines: [
           ["$ nativestep status --features"],
-          ["foundation  1/1 checkpoints"],
+          ["foundation  1/1 checkpoints  criteria 2/2 tested"],
           ["  cp1    done         0✓ 1✓ 2✓ 3✓ 4✓ 5✓    App shell and tabs"],
-          ["habits      1/2 checkpoints"],
+          ["habits      2/2 checkpoints  criteria 4/4 tested"],
           ["  cp1    done         0✓ 1✓ 2✓ 3✓ 4✓ 5✓    Today's list"],
-          ["  cp2    pending                           Empty and error states"],
-          ["next: habits cp2"],
+          ["  cp2    done         0✓ 1✓ 2✓ 3✓ 4✓ 5✓    Empty and error states"],
         ],
       },
     ],
@@ -432,7 +449,7 @@ const SCENARIOS = {
         skill: "step-test", title: "Tests first, written once",
         text: "One test per behavior, each title starting with its AC id. The fixtures stand in for the network. On the native apps the tests are red: the code does not exist yet.",
         say: "Build search cp1",
-        decide: "G0: every acceptance criterion has a test, and no test asserts what the doc does not say.",
+        decide: "Nothing. G0 is checked by machine: nativestep status counts the criteria that have a test. You read the tests at the feature's close.",
         reset: true,
         preview: ["spec/tests/search/search.test.ts", `test("AC1: search matches names, ignoring case and spaces", async () => {
   const app = await session({ fixtures: ["auth/user", "search/catalog"] });
@@ -451,7 +468,7 @@ const SCENARIOS = {
         ],
       },
       {
-        skill: "step-screen", title: "Code twice: iOS, then Android",
+        skill: "step-screen", title: "Code twice: iOS and Android",
         text: "Each platform gets its own ViewModel, node and screen, built on its kit. They share no code, only the tests. The CLI can drive the running app the way the tests do.",
         say: "Continue",
         decide: "Nothing yet. The gates decide whether it is done.",
@@ -468,7 +485,7 @@ const SCENARIOS = {
       },
       {
         skill: "reviews", title: "Lint, screenshots, architecture",
-        text: "Lint checks the architecture rules. Screenshots of the same state are compared with the design, or the two platforms with each other. Two isolated reviews read the code.",
+        text: "Lint checks the architecture rules at every checkpoint. When the feature's last checkpoint is done, screenshots of the same state are compared with the design, or the two platforms with each other, and an isolated review reads the feature's code.",
         say: "Continue",
         decide: "Nothing. A failed gate goes back to the step that owns it.",
         lines: [
@@ -483,9 +500,9 @@ const SCENARIOS = {
       },
       {
         skill: "G5", title: "You approve, it is committed",
-        text: "You review the code and the running app. The gate results go to the checkpoint's evidence, and the checkpoint is committed.",
+        text: "You review the code and the running app, once per feature. The gate results go to the feature's evidence, and nativestep report shows what was done.",
         say: "Looks good, approve",
-        decide: "Approve, or say what to change. Your feedback goes to spec/memory.md and applies to later checkpoints.",
+        decide: "Approve, or say what to change. Your feedback goes to spec/memory.md and applies to later features.",
         lines: [
           ["… waiting for your approval (G5)", { g: { 5: "pend" } }],
           ["✓ approved", { g: { 5: "pass" }, add: [["shop/spec/evidence/search-cp1/", "gate results"]] }],

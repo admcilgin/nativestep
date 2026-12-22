@@ -362,6 +362,8 @@ Yeni iki test referansta bilerek kırmızı. Headless iOS ve Android'de 69/69 ge
 | Lint yöntemi | Yorumları boşaltılmış kaynakta metin kalıpları; Swift ve Kotlin parser'ı yok | Kurallar ad, import, çağrı ve klasör düzeyinde; parser iki platform için ağır bir bağımlılık olurdu. Tip gerektiren bir kural gelirse yeniden bakılır. | 2026-11-10 |
 | Modal ve sekme ağacı | Bir navigator'ın çocuğu ekrandaki dal: yığının tepesi, seçili sekme ya da açık modal | Modal açıkken altındaki sekmelerin ve yığınların ödünç action'ları kullanılamıyor; ekranda olanla protokolde görünen aynı. | 2026-11-10 |
 | UI review modeli | G3'ü kodu yazan model yapıyor; ayrı bir vision modeli yok | Ek bir model ve kurulum gerekmiyor; `step-ui-review` geçerlilik ve önem kuralları sabit. | 2026-12-21 |
+| Referanssız gate zamanlaması | G0–G2 her checkpoint'te; cihaz koşusu, G3, G4 ve G5 feature kapanışında bir kez. Gerçek servis ekleyen checkpoint'te G4 hemen ve iki koşu. G0 mekanik: `status` kabul kriterlerini test başlıklarından sayar. İlk iki doküman baştan, diğerleri sırası gelince. Göç yolu değişmedi. | pdftool denemesi (2026-12-21): 164 dakikada 12 checkpoint, 6 ekrandan 2'si bitti. Checkpoint başına onay 2 checkpoint sonra bırakıldı, 9 checkpoint `attention`'da kaldı. 28 alt ajanın 26'sı G4'tü; G4 bulguları gerçek servis checkpoint'lerinde toplandı. Kazanç ölçülmedi; yeni bir uygulamada denenecek. | 2026-12-22 |
+| `nativestep report` | `status`'un okuduğu dosyalardan tek HTML sayfası: feature'lar, adımlar, gate'ler, kararlar. Gate değil; hiçbir adım ona bağlı değil. | Yapılanların özeti ajan düzyazısı yerine makineyle üretiliyor; pdftool'da 66 ms. | 2026-12-22 |
 
 ## Açık kararlar
 

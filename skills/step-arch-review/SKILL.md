@@ -1,11 +1,11 @@
 ---
 name: step-arch-review
-description: Review a checkpoint's native changes against ARCHITECTURE.md and give a verdict, approve or changes, with findings by rule number (gate G4). Run twice per checkpoint in isolated contexts, so neither run sees the other's verdict.
+description: Review a checkpoint's native changes against ARCHITECTURE.md and give a verdict, approve or changes, with findings by rule number (gate G4). During a migration, and for a checkpoint that adds a real service, run twice in isolated contexts, so neither run sees the other's verdict; without a reference, once over a feature's whole diff at its close.
 ---
 
 # step-arch-review
 
-Input: the diff of one checkpoint (`git diff` against the commit before it, both platforms) and [ARCHITECTURE.md](../../ARCHITECTURE.md). Output: `approve` or `changes`, and findings.
+Input: the diff of one checkpoint, or without a reference of one feature at its close (`git diff` against the commit before it, both platforms) and [ARCHITECTURE.md](../../ARCHITECTURE.md). Output: `approve` or `changes`, and findings.
 
 Read ARCHITECTURE.md in full first. A finding cites the rule it breaks (R1…). Something no rule covers is not a finding; if it matters, write it as a note.
 

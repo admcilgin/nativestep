@@ -31,6 +31,9 @@ Models: the fields of each type the results carry, with their JSON names.
 
 - AC1: <user action or starting state> → <what the screen then shows>.
 - AC2: …
+- AC3: <something no behavior test can see> (unit test).
+
+Every criterion gets a behavior test whose title starts with its id, except one that ends with `(unit test)`, `(real-service test)` or `(on device)`.
 
 ## Decisions
 

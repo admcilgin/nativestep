@@ -6,7 +6,7 @@ A toolkit for building native iOS (SwiftUI) and Android (Compose) apps with agen
 
 - **Migrate** a cross-platform app to native, screen by screen, with the old app as the test reference. Flutter is the first supported source.
 - **Start** a new app from feature docs, with no app to migrate.
-- **Develop** either one afterwards: features in small checkpoints, each through the same gates, with progress and gate results in `nativestep status`.
+- **Develop** either one afterwards: features in small checkpoints, each through the tests and lint, with the reviews and your approval once per feature. Progress and gate results are in `nativestep status`, and `nativestep report` writes one page of what was done.
 
 The approach is adapted from Shopify's [Reflex](https://shopify.engineering/reflex) and [Helix](https://shopify.engineering/helix) posts. Native code is written twice; behavior tests are written once. Agents work in small checkpoints, and every checkpoint passes the same gates.
 

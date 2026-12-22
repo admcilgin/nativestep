@@ -6,6 +6,7 @@ import pkg from "../package.json";
 import { kits, KITS_VERSION } from "./kits.ts";
 import { lint } from "./lint.ts";
 import { migrate } from "./migrate.ts";
+import { report } from "./report.ts";
 import { scan } from "./scan.ts";
 import { status } from "./status.ts";
 import { daemon, doAction, ls, sessionStart, sessionStop } from "./session.ts";
@@ -22,6 +23,7 @@ const USAGE = `usage:
   nativestep kits update [--dry-run]
   nativestep lint [--json]
   nativestep migrate finish [--dry-run] [--force]
+  nativestep report [--out <file>]
   nativestep scan [<flutter-path>] [--json]
   nativestep status [--screens | --features] [--json]
   nativestep test [filter...] [--target a,b] [--device]
@@ -60,6 +62,8 @@ async function main(argv: string[]): Promise<number> {
       return lint(args);
     case "migrate":
       return migrate(args);
+    case "report":
+      return report(args);
     case "scan":
       return scan(args);
     case "status":

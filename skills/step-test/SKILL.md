@@ -16,7 +16,7 @@ Write down, before any code, what a user can observe in this checkpoint. Each it
 - Start from the checkpoint's `title` and the screens of its feature.
 - During a migration, a screen may still have a stateless node in the binding (step-reference's scope). Design its row in the profile's `Node tree` table, add the node to the binding, and check it with `ls` and `do` (step-reference §5) before writing its tests.
 - During a migration, read the screen's code for every branch that changes what is shown or what can be done: loading, empty, error per error code, disabled actions, validation, navigation after success. The profile's service table lists the error codes; its decisions say which library behaviors are in or out.
-- Without a reference, every acceptance criterion of the checkpoint gets at least one test, and the test's title starts with its id (`AC3: retry after offline shows the list`). Every state in the doc's screen table and every design is covered too.
+- Without a reference, every acceptance criterion of the checkpoint gets at least one test, and the test's title starts with its id, written out (`AC3: retry after offline shows the list`; for another feature's criterion, `foundation AC2: …`). `nativestep status` reads the ids from the titles; when a title is built from a table of cases, keep each id as an `"AC<n>"` string in the table. Every state in the doc's screen table and every design is covered too.
 - Leave out what belongs to another checkpoint, pure styling, and what the real services do inside (caching, retries, storage). Those are unit, visual or real-service tests.
 
 ## 2. Write the fixtures
@@ -53,7 +53,7 @@ During a migration every new test must pass on the reference.
 - If the reference does something the native app should not do, that is a decision for the engineer. Write it to `spec/memory.md`. The binding applies decisions that turn a library behavior off; a decision that changes app behavior means the test cannot pass on the reference, and the engineer approves it as the spec instead.
 - For `read-only` screens the tests cannot run on the reference; the engineer approves them as the spec.
 
-Without a reference, G0 is the engineer approving the tests against the feature doc: every acceptance criterion has a test, and no test asserts what the doc does not say. A behavior the doc leaves open is a question for the engineer, and the answer goes into the doc.
+Without a reference, G0 is checked by machine: `nativestep status --features` must list none of the checkpoint's criteria under `no test`. A criterion no behavior test can see is marked in the doc with where it is checked instead, `(unit test)`, `(real-service test)` or `(on device)`, and that check is written in this checkpoint. No test asserts what the doc does not say. A behavior the doc leaves open does not stop the checkpoint: choose the plainest one, add it to the doc as a `Decision:` line, and go on; the engineer reads the tests and the decisions at the feature's close (step-feature §8).
 
 Do not run the tests on the native targets here; G1 is step-feature's gate. A red G1 at this point is expected: the native code does not exist yet.
 
