@@ -50,3 +50,39 @@ test("status reads each gate's Result line and names the next checkpoint", () =>
   expect(s.next).toEqual({ feature: "profile", checkpoint: "cp1", title: "Profile shows the name", status: "planned" });
   expect(s.attention).toEqual(["auth/cp1 (G4 G5)", "auth/cp2 (G4 G5)"]);
 });
+
+test("status counts the acceptance criteria that tests name, and reads a feature's one evidence folder", () => {
+  const root = mkdtempSync(join(tmpdir(), "nativestep-status-"));
+  for (const d of ["docs/features", "spec/tests/today", "spec/tests/habits", "spec/evidence/today"]) mkdirSync(join(root, d), { recursive: true });
+  writeFileSync(join(root, "spec/inventory.json"), JSON.stringify({
+    features: [
+      { name: "foundation", checkpoints: [{ id: "cp1", status: "done" }] },
+      { name: "today", checkpoints: [{ id: "cp1", status: "done" }, { id: "cp2", status: "done" }] },
+      { name: "habits", checkpoints: [{ id: "cp1", status: "in_progress" }] },
+      { name: "legacy", checkpoints: [{ id: "cp1", status: "done" }] },
+    ],
+  }));
+  writeFileSync(join(root, "docs/features/foundation.md"), "## Acceptance criteria\n\n- AC1: start → Today.\n- AC2: `formatBytes(1)` is \"1 B\" (unit test).\n");
+  writeFileSync(join(root, "docs/features/today.md"), "- AC1: a.\n- AC2: b.\n- AC3: c.\n- AC4: d.\n");
+  writeFileSync(join(root, "docs/features/habits.md"), "- AC1: a.\n- AC2: b.\n- AC3: c.\n- AC4: the file keeps its tables (real-service test).\n");
+  writeFileSync(join(root, "spec/tests/today/list.test.ts"),
+    'test("foundation AC1: start opens Today", () => {});\ntest.skip("AC1: a", () => {});\nit(`AC2, AC3: b and c`, () => {});\ntest("no criterion", () => {});\n');
+  writeFileSync(join(root, "spec/tests/habits/form.test.ts"), "test('AC2: b', () => {});\n");
+  // Titles built from a table of cases: the ids are read from the table.
+  writeFileSync(join(root, "spec/tests/habits/errors.test.ts"), 'for (const [ac, code] of [["AC3", "offline"]]) test(`${ac}: ${code} shows the error`, () => {});\n');
+  writeFileSync(join(root, "spec/evidence/today/README.md"), "# today\n\n## G1 · Behavior\n\nResult: pass\n\n## G5 · Engineer\n\nResult: pending — approval owed\n");
+
+  const s = statusOf(root, "App");
+  const [foundation, today, habits, legacy] = s.features.list;
+  // AC2 of foundation is a unit test by its doc; AC1 is named from another feature's folder.
+  expect(foundation!.criteria).toEqual({ total: 1, missing: [] });
+  expect(today!.criteria).toEqual({ total: 4, missing: ["AC4"] });
+  expect(habits!.criteria).toEqual({ total: 3, missing: ["AC1"] });
+  expect(legacy!.criteria).toBeUndefined();
+  // Only done features count as missing; habits is still in progress.
+  expect(s.criteria).toEqual({ total: 8, tested: 6, missing: ["today AC4"] });
+  expect(today!.checkpoints!.map((c) => c.gates)).toEqual([{ G1: "pass", G5: "pending" }, { G1: "pass", G5: "pending" }]);
+  expect(s.attention).toEqual(["today/cp1 (G5)", "today/cp2 (G5)"]);
+  // foundation is done and has a doc but no evidence: its close comes before habits' checkpoint in progress.
+  expect(s.next).toMatchObject({ feature: "foundation", checkpoint: "close" });
+});

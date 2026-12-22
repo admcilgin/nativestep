@@ -85,26 +85,26 @@ Open Claude Code where the app should live and call the skills in this order (`/
 
 | Step | Skill | What you get | What you decide |
 |---|---|---|---|
-| 1 | `step-start` | Both native projects (`nativestep init`), a feature doc per feature in `docs/features/` with screens, service calls and numbered acceptance criteria, and the screen list in `spec/inventory.json` | The app name, bundle id, package and location; what the app is for and what ships first; then approve each doc, the `Decision:` lines first |
+| 1 | `step-start` | Both native projects (`nativestep init`), a feature doc in `docs/features/` for `foundation` and for the first feature, with screens, service calls and numbered acceptance criteria, the other features as a list in build order, and the screen list in `spec/inventory.json` | The app name, bundle id, package and location; what the app is for and what ships first; then approve the two docs, the `Decision:` lines first |
 | 2 | `step-plan` | Features, their order and their checkpoints in `spec/inventory.json`, `foundation` first | Approve the plan |
-| 3 | `step-feature` | One feature, checkpoint by checkpoint, through the gates in §5 | Approve the tests against the doc (G0) and each checkpoint (G5) |
+| 3 | `step-feature` | One feature, checkpoint by checkpoint: tests and lint at each one, the device run and the reviews once at the feature's close (§5) | Approve each feature once, at its close (G5): the running app, and the tests against the doc. `nativestep report` is the page to review from |
 
-The feature docs are the reference. Tests are written from their acceptance criteria, and each test's title starts with the criterion's id (`AC3: …`). Put design exports in `docs/design/<feature>/`, named after the state they show (`step-start` §4); G3 compares the screenshots with them, or the two platforms with each other when there is no design.
+The feature docs are the reference. Tests are written from their acceptance criteria, and each test's title starts with the criterion's id (`AC3: …`); `nativestep status` counts the criteria that have one. The next feature's doc is written when its turn comes, not up front. Put design exports in `docs/design/<feature>/`, named after the state they show (`step-start` §4); G3 compares the screenshots with them, or the two platforms with each other when there is no design.
 
 ## 5. The gates
 
-Every checkpoint passes six gates before it is committed. The pass conditions are in [COMPONENTS.md](COMPONENTS.md) §9.
+During a migration every checkpoint passes six gates before it is committed. In a new app, and after a migration is finished, G0 to G2 run at every checkpoint and the device run, G3, G4 and G5 once per feature, when it closes; a checkpoint that adds a real service gets its G4 right away. The pass conditions and the timing are in [COMPONENTS.md](COMPONENTS.md) §9.
 
 | Gate | Checks |
 |---|---|
-| G0 | The new behavior tests pass on the Flutter reference; without one, you approve them against the feature doc |
+| G0 | The new behavior tests pass on the Flutter reference; without one, every acceptance criterion has a test (`nativestep status --features`) |
 | G1 | The same tests pass on iOS and Android |
 | G2 | `nativestep lint` is clean |
 | G3 | Screenshots of the same state show no blocking difference from the reference: the Flutter app, or the design in `docs/design/` |
 | G4 | Two independent architecture reviews approve |
-| G5 | You review the code and the running app and approve; your feedback goes to `spec/memory.md` |
+| G5 | You review the code and the running app and approve, per checkpoint in a migration and per feature otherwise; your feedback goes to `spec/memory.md` |
 
-Each gate's result is a `Result:` line in `spec/evidence/<feature>-<cp>/README.md`. The first checkpoint is reached when `nativestep status` shows it `done`, and `nativestep status --features` shows its gates:
+Each gate's result is a `Result:` line in `spec/evidence/<feature>-<cp>/README.md` (in a new app, `spec/evidence/<feature>/README.md`, written at the close). The first checkpoint is reached when `nativestep status` shows it `done`, and `nativestep status --features` shows its gates:
 
 ```
 auth  1/2 checkpoints
@@ -132,6 +132,7 @@ It lists what it will change: the two marked lines leave the Flutter repo, the `
 | Change a feature | the new behavior, added to its doc as new acceptance criteria | `step-plan` adds checkpoints; `done` ones are never edited |
 | Fix a bug | the bug, with the steps to reproduce it | `step-fix`: a red test first, then the fix on both platforms |
 | See where things stand | — | `nativestep status`, `nativestep status --features` |
+| See what was done | — | `nativestep report`: one HTML page with the features, their steps and gates, and the decisions |
 
 ```bash
 nativestep status

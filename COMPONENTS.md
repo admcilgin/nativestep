@@ -48,7 +48,8 @@ It ships as one archive per platform (`darwin-arm64`, `darwin-x64`, `linux-x64`,
 | `nativestep test [filter] [--target a,b] [--device]` | Runs `bun test` under `spec/` for each target. A run without a filter writes its results to `.nativestep/results/<target>.xml` (`<target>-device.xml` with `--device`), which `status` shows |
 | `nativestep lint [--json]` | Checks the rules tagged *lint* in ARCHITECTURE.md (R1, R5, R6, R10, R12, R17, R20) and prints one line per violation: rule, file and line, message |
 | `nativestep shot <test-file> [--name <test>] --target a,b [--out <dir>] [--no-wait]` | Replays the test on device targets and takes a screenshot at the test's final state |
-| `nativestep status [--screens \| --features] [--json]` | Progress from `inventory.json`, the evidence and the latest test results in `.nativestep/results/`. A feature counts as done when all its checkpoints are done. It names the next checkpoint (the one in progress, else the first planned one whose feature's dependencies are done) and, under `attention`, done checkpoints whose evidence has a gate that is not `pass` or `skipped` (§9). `--features` shows each checkpoint's gates: `✓` pass, `-` skipped, `…` pending, `✗` fail, `?` no `Result:` line. |
+| `nativestep status [--screens \| --features] [--json]` | Progress from `inventory.json`, the evidence and the latest test results in `.nativestep/results/`. A feature counts as done when all its checkpoints are done. It names the next checkpoint (the one in progress, else the first planned one whose feature's dependencies are done; before either, `<feature> close` for a done feature that has a doc and no evidence yet, §9) and, under `attention`, done checkpoints whose evidence has a gate that is not `pass` or `skipped` (§9). `--features` shows each checkpoint's gates: `✓` pass, `-` skipped, `…` pending, `✗` fail, `?` no `Result:` line. For a feature with a doc it also counts the acceptance criteria that a behavior test names (`criteria 5/7 tested (no test: AC4 AC6)`): a test names a criterion at the start of its title (`AC3: …`, or `foundation AC2: …` from another feature's folder), and a criterion whose line says where else it is checked, `(unit test)`, `(real-service test)` or `(on device)`, is not counted. The summary's `criteria` line names the untested criteria of done features. |
+| `nativestep report [--out <file>]` | Writes one HTML page (`.nativestep/report.html` by default) and prints its path: the counts `status` shows, every feature with its steps (checkpoints), their gates and closing commits, the decisions in `spec/memory.md` and the `Decision:` lines of the feature docs, and the screens. It reads files and `git log` only, runs no build or test, and no gate depends on it. |
 | `nativestep migrate finish [--dry-run] [--force]` | Ends a migration (§5): removes the two marked binding lines from the Flutter repo, the reference target from `nativestep.json` and `spec/adapters/flutter/`, moves `spec/profile.md` to `spec/archive/`, and notes the date in `spec/memory.md`. Refuses while a checkpoint is not done, unless `--force`. `--dry-run` only prints. |
 
 Shared behavior:
@@ -206,7 +207,7 @@ Every piece of project-specific knowledge is in these files. The number of docum
 | `docs/design/<feature>/<stem>.png` | Design exports, named after the shot of the test that ends in that state (§1 `shot`) | Designer | Permanent |
 | `spec/memory.md` | Engineer feedback and project decisions | `step-feature`, `step-plan` | Permanent |
 | `spec/tests/`, `spec/fixtures/` | The behavior contract | `step-test` | Permanent |
-| `spec/evidence/<feature>-<cp>/` | UI reviews, test results, reviewer verdicts; one `## G<n> · <name>` section per gate with a `Result:` line (§9) | `step-feature` | Permanent |
+| `spec/evidence/<feature>-<cp>/`, or `spec/evidence/<feature>/` without a reference | UI reviews, test results, reviewer verdicts; one `## G<n> · <name>` section per gate with a `Result:` line (§9). During a migration each checkpoint has its own folder; without a reference the feature has one, written when the feature closes | `step-feature` | Permanent |
 | `kits/` | Kit copies | `nativestep init`, `nativestep kits update` | Permanent |
 | `.nativestep/` | Sessions, results, screenshots, scan output | `nativestep` | Outside git |
 
@@ -293,17 +294,29 @@ Commands run from the directory that contains `nativestep.json`.
 
 ## 9. Gates
 
-Gates run in order at every checkpoint. When a gate fails, the agent fixes the problem and runs the gate again; it cannot skip a failed gate.
+Gates run in order. When a gate fails, the agent fixes the problem and runs the gate again; it cannot skip a failed gate. During a migration every gate runs at every checkpoint. Without a reference the cheap gates run at every checkpoint and the others once per feature (see "When each gate runs" below).
 
 | Gate | What | Pass condition | Without a reference (new app, or after `migrate finish`) |
 |---|---|---|---|
-| G0 Reference | New tests run on the Flutter target | All pass. For `read-only` screens, the engineer approves the tests as the spec. | The engineer approves the tests against the feature doc: every acceptance criterion has a test |
+| G0 Reference | New tests run on the Flutter target | All pass. For `read-only` screens, the engineer approves the tests as the spec. | Every acceptance criterion of the checkpoint has a test that names it: `nativestep status --features` lists none of them under `no test`. The engineer's approval of the tests against the doc is part of G5 |
 | G1 Behavior | `nativestep test --target ios,android` | All pass | Same |
 | G2 Lint | `nativestep lint` | 0 violations | Same |
 | G3 UI review | `nativestep shot` and `step-ui-review` | No blocking differences. On `INVALID`, the screenshots are taken again. | Compared with `docs/design/`; without a design, iOS with Android and both with the doc |
 | G4 Architecture review | Two isolated `step-arch-review` runs | Both approve. After a fix, G1 runs again, and G3 too if the change is visible. | Same |
-| G5 Engineer | The code and the running app | Approval. Feedback is written to `memory.md`. | Same |
+| G5 Engineer | The code and the running app | Approval. Feedback is written to `memory.md`. | The same, once per feature, with the tests against the feature doc; `nativestep report` is the page to review from |
 
-Each gate's result goes into the checkpoint's evidence as a `Result:` line (`pass`, `fail`, `skipped — <why>`, `pending — <why>`); `nativestep status` reads them.
+### When each gate runs
 
-G3 is skipped for checkpoints that change only logic. In autonomous mode G5 can be skipped; the other gates always run.
+| Gate | With a reference (migration) | Without a reference |
+|---|---|---|
+| G0, G1 headless, G2 | Every checkpoint | Every checkpoint |
+| G1 on devices, and the debug and release builds | Every checkpoint | Once, when the feature's last checkpoint is done |
+| G3 | Every checkpoint that changes a view | Once per feature, at its close; in `foundation` also at the first checkpoint that shows a screen, since theme and inset problems are app-wide |
+| G4 | Every checkpoint, two isolated runs | One run over the feature's whole diff at its close. A checkpoint that adds a real service (network, storage, authentication, a permission) gets its two isolated runs right away |
+| G5 | Every checkpoint | Once per feature, at its close |
+
+A migration has a reference that answers G0 and G3 by machine, so every gate is cheap enough to run each time. Without one, G0 and G5 were an approval the engineer owed at every checkpoint, and the reviews, shots and device runs were a fixed cost each small checkpoint paid again. Parity between the platforms does not wait for the close: G1 runs the same tests on both at every checkpoint.
+
+Each gate's result goes into the evidence as a `Result:` line (`pass`, `fail`, `skipped — <why>`, `pending — <why>`); `nativestep status` reads them. During a migration that is the checkpoint's evidence; without a reference it is the feature's one evidence file, written at the close, and its results count for every checkpoint of the feature.
+
+G3 is skipped for checkpoints (or features) that change only logic. In autonomous mode G5 can be skipped; the other gates always run.

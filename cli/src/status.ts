@@ -21,15 +21,19 @@ interface Feature {
   name: string;
   dependsOn?: string[];
   checkpoints?: Checkpoint[];
+  /** Acceptance criteria of the feature's doc and the ones no behavior test names; absent without a doc. */
+  criteria?: { total: number; missing: string[] };
 }
 export interface Status {
   app: string;
   screens: { total: number; migrated: number; inProgress: number; pending: number; list: Screen[] };
   features: { total: number; done: number; checkpoints: { total: number; done: number }; list: Feature[] };
-  /** The checkpoint to work on: in progress, or the first planned one whose feature's dependencies are done. */
+  /** The checkpoint to work on: in progress, or the first planned one whose feature's dependencies are done. `close` is a done feature's close, which comes first. */
   next?: { feature: string; checkpoint: string; title?: string; status: string };
   /** Done checkpoints with a gate that did not pass (pending, failed, or no result line). */
   attention: string[];
+  /** Acceptance criteria over all feature docs; `missing` names those of done features that no test covers. */
+  criteria: { total: number; tested: number; missing: string[] };
   tests: Record<string, { tests: number; failures: number; skipped: number; at: string }>;
 }
 
@@ -48,7 +52,9 @@ export function status(args: Args): number {
   if (args.flags.features) {
     for (const f of s.features.list) {
       const cps = f.checkpoints ?? [];
-      console.log(`${f.name}  ${cps.filter((c) => c.status === "done").length}/${cps.length} checkpoints`);
+      const ac = f.criteria;
+      const criteria = ac ? `  criteria ${ac.total - ac.missing.length}/${ac.total} tested${ac.missing.length ? ` (no test: ${ac.missing.join(" ")})` : ""}` : "";
+      console.log(`${f.name}  ${cps.filter((c) => c.status === "done").length}/${cps.length} checkpoints${criteria}`);
       for (const c of cps) console.log(`  ${c.id.padEnd(6)} ${(c.status ?? "planned").padEnd(12)} ${gateLine(c.gates).padEnd(20)} ${c.title ?? ""}`);
     }
     return 0;
@@ -59,6 +65,7 @@ export function status(args: Args): number {
   console.log(`  features  ${fe.done}/${fe.total} done, checkpoints ${fe.checkpoints.done}/${fe.checkpoints.total}`);
   if (s.next) console.log(`  next      ${s.next.feature} ${s.next.checkpoint} (${s.next.status})${s.next.title ? `: ${s.next.title}` : ""}`);
   if (s.attention.length) console.log(`  attention ${s.attention.length} done checkpoints have a gate without a pass: ${s.attention.slice(0, 5).join(", ")}`);
+  if (s.criteria.total) console.log(`  criteria  ${s.criteria.tested}/${s.criteria.total} tested${s.criteria.missing.length ? `; done features without a test: ${s.criteria.missing.join(", ")}` : ""}`);
   const runs = Object.entries(s.tests);
   if (!runs.length) console.log("  tests     no results yet; run nativestep test");
   for (const [t, r] of runs) {
@@ -74,6 +81,9 @@ export function statusOf(root: string, app: string, targets?: string[]): Status 
   const screens: Screen[] = inventory.screens ?? [];
   const features: Feature[] = inventory.features ?? [];
   for (const f of features) for (const c of f.checkpoints ?? []) c.gates = gatesOf(root, f.name, c.id);
+  // shortcut: reads spec/tests, not `paths.tests` of nativestep.json; pass the project's testsDir when one overrides it.
+  const tested = testedCriteria(join(root, "spec/tests"));
+  for (const f of features) f.criteria = criteriaOf(root, f.name, tested);
   const checkpoints = features.flatMap((f) => f.checkpoints ?? []);
   const featureDone = (f: Feature) => Boolean(f.checkpoints?.length && f.checkpoints.every((c) => c.status === "done"));
   const byName = new Map(features.map((f) => [f.name, f]));
@@ -82,7 +92,10 @@ export function statusOf(root: string, app: string, targets?: string[]): Status 
     const c = f?.checkpoints?.find((c) => (c.status ?? "planned") === status);
     return f && c ? { feature: f.name, checkpoint: c.id, title: c.title, status } : undefined;
   };
+  // Without a reference a feature's evidence is written at its close (step-feature §8): done, with a doc and no evidence, means the close is owed.
+  const unclosed = features.find((f) => featureDone(f) && f.criteria && f.checkpoints!.every((c) => !c.gates));
   const next =
+    (unclosed ? { feature: unclosed.name, checkpoint: "close", title: "device run, UI review, architecture review, engineer approval", status: "planned" } : undefined) ??
     pick(features.find((f) => f.checkpoints?.some((c) => c.status === "in_progress")), "in_progress") ??
     pick(features.find((f) => ready(f) && f.checkpoints?.some((c) => (c.status ?? "planned") === "planned")), "planned");
   const attention = features.flatMap((f) =>
@@ -124,15 +137,51 @@ export function statusOf(root: string, app: string, targets?: string[]): Status 
     },
     next,
     attention,
+    criteria: {
+      total: features.reduce((n, f) => n + (f.criteria?.total ?? 0), 0),
+      tested: features.reduce((n, f) => n + (f.criteria ? f.criteria.total - f.criteria.missing.length : 0), 0),
+      missing: features.filter((f) => featureDone(f) && f.criteria?.missing.length).map((f) => `${f.name} ${f.criteria!.missing.join(" ")}`),
+    },
     tests,
   };
 }
 
-/** The evidence folder of a checkpoint: `<feature>-<cp>`, or one shared with neighbours (`auth-cp1-cp2`). */
+/**
+ * The acceptance criteria that behavior tests name, as `<feature> AC<n>`. A test names them at the start of its
+ * title (`AC3: …`, `AC3, AC4: …`); in another feature's folder the title says whose they are (`foundation AC2: …`).
+ */
+function testedCriteria(testsDir: string): Set<string> {
+  const tested = new Set<string>();
+  if (!existsSync(testsDir)) return tested;
+  for (const file of readdirSync(testsDir, { recursive: true }) as string[]) {
+    if (!file.endsWith(".test.ts")) continue;
+    const folder = file.split(/[\\/]/)[0]!;
+    const source = readFileSync(join(testsDir, file), "utf8");
+    for (const [, , title] of source.matchAll(/\b(?:test|it)(?:\.\w+)*\(\s*(["'`])([^"'`\n]*)/g)) {
+      // A title built from a table of cases (`${ac}: …`) cannot be read; the ids are the table's "AC<n>" strings.
+      if (title!.startsWith("${")) for (const [, id] of source.matchAll(/["'`](AC\d+)["'`]/g)) tested.add(`${folder} ${id}`);
+      const head = title!.split(":")[0]!;
+      const owner = head.match(/^([a-z][\w-]*)\s+AC\d/)?.[1] ?? folder;
+      for (const id of head.match(/\bAC\d+\b/g) ?? []) tested.add(`${owner} ${id}`);
+    }
+  }
+  return tested;
+}
+
+/** The `- AC<n>: …` lines of `docs/features/<feature>.md`. One that says where else it is checked, `(unit test)`, `(real-service test)` or `(on device)`, is left out. */
+function criteriaOf(root: string, feature: string, tested: Set<string>): Feature["criteria"] {
+  const doc = join(root, "docs/features", `${feature}.md`);
+  if (!existsSync(doc)) return undefined;
+  const ids = [...readFileSync(doc, "utf8").matchAll(/^- (AC\d+):(.*)$/gm)].filter(([, , text]) => !/\((unit test|real-service test|on device)/i.test(text!)).map(([, id]) => id!);
+  return ids.length ? { total: ids.length, missing: ids.filter((id) => !tested.has(`${feature} ${id}`)) } : undefined;
+}
+
+/** The evidence folder of a checkpoint: `<feature>-<cp>`, one shared with neighbours (`auth-cp1-cp2`), or the feature's own (`auth`). */
 function evidenceDir(root: string, feature: string, cp: string): string | undefined {
   const dir = join(root, "spec/evidence");
   if (!existsSync(dir)) return undefined;
-  const name = readdirSync(dir).find((d) => d.startsWith(`${feature}-`) && d.slice(feature.length + 1).split("-").includes(cp));
+  const dirs = readdirSync(dir);
+  const name = dirs.find((d) => d.startsWith(`${feature}-`) && d.slice(feature.length + 1).split("-").includes(cp)) ?? dirs.find((d) => d === feature);
   return name && join(dir, name);
 }
 

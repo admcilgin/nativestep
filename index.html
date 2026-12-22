@@ -137,14 +137,14 @@
 
   <section>
     <div class="wrap">
-      <h2>Six gates at every checkpoint</h2>
-      <p class="sub">Agents work in small checkpoints. Each one passes the gates in order before it is committed, and each result is written to the checkpoint's evidence, where <code>nativestep status</code> reads it.</p>
+      <h2>Six gates</h2>
+      <p class="sub">Agents work in small checkpoints. In a migration each one passes all six gates before it is committed. In a new app the tests and lint run at every checkpoint, and the device run, the reviews and your approval once per feature. Each result is written to the evidence, where <code>nativestep status</code> reads it.</p>
       <div class="gates">
-        <div class="gate"><b>G0</b><span>Reference</span><small>Tests pass on the Flutter app, or you approve them against the feature doc.</small></div>
+        <div class="gate"><b>G0</b><span>Reference</span><small>Tests pass on the Flutter app, or every acceptance criterion has a test.</small></div>
         <div class="gate"><b>G1</b><span>Behavior</span><small>The same tests pass on iOS and Android.</small></div>
         <div class="gate"><b>G2</b><span>Lint</span><small><code>nativestep lint</code> finds no architecture violation.</small></div>
         <div class="gate"><b>G3</b><span>UI review</span><small>Screenshots match the reference or the design.</small></div>
-        <div class="gate"><b>G4</b><span>Architecture</span><small>Two isolated reviews approve.</small></div>
+        <div class="gate"><b>G4</b><span>Architecture</span><small>Isolated reviews approve.</small></div>
         <div class="gate"><b>G5</b><span>Engineer</span><small>You review the code and the running app.</small></div>
       </div>
     </div>
@@ -162,7 +162,8 @@
           <tr><td><code>session</code> · <code>ls</code> · <code>do</code></td><td>Drives a running app the way the tests do</td></tr>
           <tr><td><code>lint</code></td><td>Checks the architecture rules</td></tr>
           <tr><td><code>shot</code></td><td>Screenshots of a test's final state</td></tr>
-          <tr><td><code>status</code></td><td>Progress, gate results and the next checkpoint</td></tr>
+          <tr><td><code>status</code></td><td>Progress, gate results, tested criteria and the next checkpoint</td></tr>
+          <tr><td><code>report</code></td><td>One HTML page: features, steps, gates and decisions</td></tr>
           <tr><td><code>scan</code> · <code>migrate finish</code></td><td>Reads a Flutter app; retires it when the migration is done</td></tr>
           <tr><td><code>kits update</code></td><td>Keeps a project's kits current</td></tr>
         </table>
