@@ -339,6 +339,8 @@ Yeni iki test referansta bilerek kırmızı. Headless iOS ve Android'de 69/69 ge
   3. `migrate finish`'in önerdiği `flutter analyze` SDK'nın deprecation bilgileriyle exit 1 dönüyordu; artık `--no-fatal-infos`.
   4. Örneklerin `kits/`'i bir symlink; repo dışına kopyalarken `-L` gerektiği README'ye yazıldı.
 
+- İlerleme (2026-12-22): 0.2.3. Referanssız hızlı şerit, `status`'ta kabul kriteri sayımı ve `nativestep report` (#10). İncelemeden dönenler: kapanış kanıtı kapsadığı checkpoint'lerin adını taşıyor (sonradan eklenen checkpoint eski kapanışın sonuçlarını devralıyordu); okunamayan dokümanda `criteria 0/0`; paralel yazımda `exists only on` lint bulgusu beklenir; erken G4 kararı commit mesajına yazılır. Yeni akış gerçek bir uygulamada henüz koşmadı.
+
 **Bitti:** sıfırdan bir uygulama step-start'tan ilk checkpoint'e kadar gate'lerden geçiyor; göç edilmiş bir uygulama `migrate finish` sonrası yeni bir feature'ı dokümandan ekliyor.
 
 ## Verilen kararlar

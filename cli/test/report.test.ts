@@ -7,7 +7,7 @@ import { reportOf } from "../src/report.ts";
 
 test("report lists features, steps with their gates, criteria and decisions, and escapes what it reads", () => {
   const root = mkdtempSync(join(tmpdir(), "nativestep-report-"));
-  for (const d of ["docs/features", "spec/tests/auth", "spec/evidence/auth"]) mkdirSync(join(root, d), { recursive: true });
+  for (const d of ["docs/features", "spec/tests/auth", "spec/evidence/auth-cp1"]) mkdirSync(join(root, d), { recursive: true });
   writeFileSync(join(root, "spec/inventory.json"), JSON.stringify({
     screens: [{ name: "Login", feature: "auth", status: "done" }],
     features: [
@@ -17,7 +17,7 @@ test("report lists features, steps with their gates, criteria and decisions, and
   }));
   writeFileSync(join(root, "docs/features/auth.md"), "- AC1: a.\n- AC2: b.\n\n## Decisions\n\n- Decision: sessions last `30` days.\n");
   writeFileSync(join(root, "spec/tests/auth/login.test.ts"), 'test("AC1: a", () => {});\n');
-  writeFileSync(join(root, "spec/evidence/auth/README.md"), "## G1 · Behavior\n\nResult: pass\n\n## G5 · Engineer\n\nResult: pending\n");
+  writeFileSync(join(root, "spec/evidence/auth-cp1/README.md"), "## G1 · Behavior\n\nResult: pass\n\n## G5 · Engineer\n\nResult: pending\n");
   writeFileSync(join(root, "spec/memory.md"), "# Memory\n\n- Tabs, not a drawer & **no** sign-up.\n");
 
   const html = reportOf(root, "Demo", ["ios", "android"], "..", new Date("2026-12-22T10:00:00Z"));

@@ -67,7 +67,7 @@ Only now write what the user sees. Mobile is not covered by G1, so keep it thin.
 nativestep lint
 ```
 
-Fix every finding on this platform. A parity finding (R5, R12) against the other platform means one of the two used a different name: the tests decide which is right.
+Fix every finding on this platform. While the other platform is still being built (step-feature runs the two at the same time), an `exists only on` finding (R5, R12) is not a finding yet: report it and stop, and step-feature's G2 runs lint again once both are done. A parity finding (R5, R12) against the other platform means one of the two used a different name: the tests decide which is right.
 
 ## 7. Hand over
 
