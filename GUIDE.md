@@ -101,10 +101,10 @@ During a migration every checkpoint passes six gates before it is committed. In 
 | G1 | The same tests pass on iOS and Android |
 | G2 | `nativestep lint` is clean |
 | G3 | Screenshots of the same state show no blocking difference from the reference: the Flutter app, or the design in `docs/design/` |
-| G4 | Two independent architecture reviews approve |
+| G4 | Two independent architecture reviews approve; in a new app one review per feature, and two for a checkpoint that adds a real service |
 | G5 | You review the code and the running app and approve, per checkpoint in a migration and per feature otherwise; your feedback goes to `spec/memory.md` |
 
-Each gate's result is a `Result:` line in `spec/evidence/<feature>-<cp>/README.md` (in a new app, `spec/evidence/<feature>/README.md`, written at the close). The first checkpoint is reached when `nativestep status` shows it `done`, and `nativestep status --features` shows its gates:
+Each gate's result is a `Result:` line in `spec/evidence/<feature>-<cp>/README.md` (in a new app, one folder per close, named after the checkpoints it covers, such as `spec/evidence/catalog-cp1-cp2/`). The first checkpoint is reached when `nativestep status` shows it `done`, and `nativestep status --features` shows its gates:
 
 ```
 auth  1/2 checkpoints

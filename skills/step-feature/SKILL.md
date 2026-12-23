@@ -33,7 +33,7 @@ Run step-test for the checkpoint. Its tests go to `spec/tests/<feature>/`.
   nativestep status --features
   ```
 
-  The feature's line must not list any of this checkpoint's criteria under `no test`. No approval is asked here; the engineer reads the tests against the doc at the close.
+  The feature's line must show its criteria count and must not list any of this checkpoint's criteria under `no test`. `criteria 0/0` means the doc's criteria could not be read: rewrite them as `- AC<n>: …` lines first. No approval is asked here; the engineer reads the tests against the doc at the close.
 
 A checkpoint whose behavior is already covered by an earlier checkpoint's tests still gets at least one test of its own: the test that would fail if this checkpoint's code were removed.
 
@@ -55,7 +55,7 @@ With a reference, then run the feature's tests on the devices (`nativestep test 
 nativestep lint
 ```
 
-Without a reference, go to step 7 now, with one exception: a checkpoint that adds a real service (network, storage, authentication, a permission) runs step 5 first, with its two isolated runs. Those are the checkpoints where a late finding costs most.
+Without a reference, go to step 7 now, with one exception: a checkpoint that adds a real service (network, storage, authentication, a permission) runs step 5 first, with its two isolated runs. Those are the checkpoints where a late finding costs most. Write both verdicts into the checkpoint's commit message: the close copies them from there, not from memory.
 
 ## 4. UI review (G3)
 
@@ -67,7 +67,7 @@ Take screenshots of the states the checkpoint adds (without a reference: the sta
 nativestep shot spec/tests/<feature>/<topic>.test.ts --name "<test>" --target flutter,ios,android --out spec/evidence/<feature>-<cp>/shots
 ```
 
-Without a reference, drop `flutter` from `--target` and write the shots to `spec/evidence/<feature>/shots`; step-ui-review compares them with `docs/design/<feature>/` instead. In `foundation`, also run this step at the first checkpoint that shows a screen: theme and inset problems are app-wide, and every later screen copies them.
+Without a reference, drop `flutter` from `--target` and write the shots to the close's evidence folder (step 6); step-ui-review compares them with `docs/design/<feature>/` instead. In `foundation`, also run this step at the first checkpoint that shows a screen, and write its result into that checkpoint's commit message: theme and inset problems are app-wide, and every later screen copies them.
 
 A shot shows the state where the test ends. Pick the tests that end in the states to review; a state that no test ends in needs a test of its own, not a shot taken by hand. For a loading state, write a test that ends while the call is in flight (a fixture with `delayMs`) and shoot it with `--no-wait`.
 
@@ -84,13 +84,13 @@ After a fix, run G1 again, and G3 too if the fix changed a view; then review aga
 
 ## 6. Evidence and engineer (G5)
 
-Write the evidence README: `spec/evidence/<feature>-<cp>/README.md` with a reference, `spec/evidence/<feature>/README.md` once at the close without one. Each gate has its own section, headed `## G<n> · <name>`, whose first line is its result: `Result: pass`, `Result: fail`, `Result: skipped — <why>` or `Result: pending — <why>` (an approval the engineer still owes, a second review that could not run). `nativestep status` reads these lines; a done checkpoint with a gate that is not `pass` or `skipped` shows under `attention`. The sections hold:
+Write the evidence README: `spec/evidence/<feature>-<cp>/README.md` with a reference; without one, once at the close, in a folder named after the checkpoints the close covers (`spec/evidence/catalog-cp1-cp2-cp3/README.md`). `nativestep status` gives those checkpoints its results and no others: a checkpoint added to the feature later has none until its own close. Each gate has its own section, headed `## G<n> · <name>`, whose first line is its result: `Result: pass`, `Result: fail`, `Result: skipped — <why>` or `Result: pending — <why>` (an approval the engineer still owes, a second review that could not run). `nativestep status` reads these lines; a done checkpoint with a gate that is not `pass` or `skipped` shows under `attention`. The sections hold:
 
 - the checkpoint ids and titles;
 - the tests added and the G0 result;
 - the G1 and G2 results;
 - the G3 shots and differences, or why G3 was skipped;
-- the G4 verdicts, including those of real-service checkpoints.
+- the G4 verdicts, including those of real-service checkpoints, copied from their commit messages.
 
 Copy results; do not summarize them into a pass, and do not retell the diff. Then show the engineer the diff, the evidence and how to run the app. Without a reference this is the feature's one approval, and it covers the tests against the feature doc too; give the engineer the page to review from:
 
@@ -112,7 +112,7 @@ Then start the next checkpoint at step 1.
 
 ## 8. Close the feature (without a reference)
 
-When the feature's last checkpoint is done, `nativestep status` names `<feature> close` as `next`. Run, once for the whole feature:
+When the feature's last checkpoint is done, `nativestep status` names `<feature> close` as `next`, as it does again when checkpoints added later are done. Run, once for the checkpoints that have no evidence yet:
 
 1. The feature's tests on the devices, and the debug and release builds of both apps:
 

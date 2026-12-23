@@ -21,7 +21,7 @@ interface Feature {
   name: string;
   dependsOn?: string[];
   checkpoints?: Checkpoint[];
-  /** Acceptance criteria of the feature's doc and the ones no behavior test names; absent without a doc. */
+  /** Acceptance criteria of the feature's doc and the ones no behavior test names; absent without a doc, `total: 0` when the doc has none that can be read. */
   criteria?: { total: number; missing: string[] };
 }
 export interface Status {
@@ -92,8 +92,8 @@ export function statusOf(root: string, app: string, targets?: string[]): Status 
     const c = f?.checkpoints?.find((c) => (c.status ?? "planned") === status);
     return f && c ? { feature: f.name, checkpoint: c.id, title: c.title, status } : undefined;
   };
-  // Without a reference a feature's evidence is written at its close (step-feature §8): done, with a doc and no evidence, means the close is owed.
-  const unclosed = features.find((f) => featureDone(f) && f.criteria && f.checkpoints!.every((c) => !c.gates));
+  // Without a reference the evidence is written at a feature's close (step-feature §8): a done feature with a doc and a checkpoint without evidence owes one.
+  const unclosed = features.find((f) => featureDone(f) && f.criteria && f.checkpoints!.some((c) => !c.gates));
   const next =
     (unclosed ? { feature: unclosed.name, checkpoint: "close", title: "device run, UI review, architecture review, engineer approval", status: "planned" } : undefined) ??
     pick(features.find((f) => f.checkpoints?.some((c) => c.status === "in_progress")), "in_progress") ??
@@ -173,15 +173,14 @@ function criteriaOf(root: string, feature: string, tested: Set<string>): Feature
   const doc = join(root, "docs/features", `${feature}.md`);
   if (!existsSync(doc)) return undefined;
   const ids = [...readFileSync(doc, "utf8").matchAll(/^- (AC\d+):(.*)$/gm)].filter(([, , text]) => !/\((unit test|real-service test|on device)/i.test(text!)).map(([, id]) => id!);
-  return ids.length ? { total: ids.length, missing: ids.filter((id) => !tested.has(`${feature} ${id}`)) } : undefined;
+  return { total: ids.length, missing: ids.filter((id) => !tested.has(`${feature} ${id}`)) };
 }
 
-/** The evidence folder of a checkpoint: `<feature>-<cp>`, one shared with neighbours (`auth-cp1-cp2`), or the feature's own (`auth`). */
+/** The evidence folder of a checkpoint: `<feature>-<cp>`, or one shared with the others it covers (`auth-cp1-cp2`, a feature's close). */
 function evidenceDir(root: string, feature: string, cp: string): string | undefined {
   const dir = join(root, "spec/evidence");
   if (!existsSync(dir)) return undefined;
-  const dirs = readdirSync(dir);
-  const name = dirs.find((d) => d.startsWith(`${feature}-`) && d.slice(feature.length + 1).split("-").includes(cp)) ?? dirs.find((d) => d === feature);
+  const name = readdirSync(dir).find((d) => d.startsWith(`${feature}-`) && d.slice(feature.length + 1).split("-").includes(cp));
   return name && join(dir, name);
 }
 
