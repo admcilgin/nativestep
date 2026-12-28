@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { type Capture, difference, type Element, findings, lines, missingControls } from "../src/layout.ts";
+import { type Capture, difference, differences, type Element, findings, lines, missingControls, unwired } from "../src/layout.ts";
 
 const el = (kind: string, text: string, more: Partial<Element> = {}): Element => ({ kind, text, enabled: true, frame: [0, 0, 10, 10], ...more });
 
@@ -42,6 +42,29 @@ test("a control that sends a lent action is compared by its id, not by what the 
 
 test("the same screen in another order, and with the platform's own ids, has no findings", () => {
   expect(findings([ios, android], { ProductList: ["refresh"] })).toEqual([]);
+});
+
+test("a list that goes on below the screen may end a row earlier on one platform", () => {
+  const row = (text: string, y: number, clipped = false) => ({ ...el("button", text), frame: [0, y, 100, 60], ...(clipped ? { clipped } : {}) });
+  const short = capture("ios", [row("One", 700), row("Two", 760, true)]);
+  // Android's screen is taller: Two fits, Three is cut, and a footer below it shows.
+  const tall = capture("android", [row("One", 700), row("Two", 760), row("Three", 820, true), row("Footer", 880)]);
+  expect(findings([short, tall])).toEqual([]);
+  // A line above the cut that one platform lacks is still a finding.
+  const missing = capture("android", [row("One", 700), row("Extra", 730), row("Two", 760)]);
+  expect(findings([short, missing])).toEqual(['only android: button "Extra"']);
+});
+
+test("an unwired action and a difference are told apart: only the first fails where each platform draws its own look", () => {
+  const renamed = capture("android", android.elements.map((e) => (e.id === "signOut" ? { ...e, text: "Log out" } : e)));
+  expect(unwired([ios, renamed], { ProductList: [] })).toEqual([
+    "ios: no control on ProductList sends refresh",
+    "android: no control on ProductList sends refresh",
+  ]);
+  expect(differences([ios, renamed], { ProductList: [] })).toEqual([
+    'only ios: button #signOut "Sign out"',
+    'only android: button #signOut "Log out"',
+  ]);
 });
 
 test("a node that is not one of the project's screens is compared, but not checked for controls", () => {

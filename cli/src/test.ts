@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { type Args, build, flag, loadProject, type Mode, modeFor, type Project, setup, target, targetEnv, UsageError } from "./config.ts";
-import { type Capture, findings } from "./layout.ts";
+import { type Capture, differences, findings, unwired } from "./layout.ts";
 
 /** Lets spec files import `@nativestep/test` from the project's vendored kit, without an install step. */
 function linkTestSdk(project: Project) {
@@ -142,10 +142,14 @@ export async function shot(args: Args): Promise<number> {
   // A target without the `layout` capability (the Flutter reference) writes no file and is left out.
   const captures: Capture[] = names.filter((n) => existsSync(layoutFile(n))).map((n) => JSON.parse(readFileSync(layoutFile(n), "utf8")));
   const screens = noControl(project);
-  const found = findings(captures, screens);
+  // One design system on both platforms: a difference is a defect. Each platform's own look: it is reviewed (§10).
+  const shared = project.config.design === "shared";
+  const review = shared ? [] : differences(captures, screens);
+  const found = shared ? findings(captures, screens) : unwired(captures, screens);
   const unlisted = [...new Set(captures.map((c) => c.node).filter((n) => !(n in screens)))];
   if (unlisted.length) console.log(`\nlayout: ${unlisted.join(", ")} is not a screen in spec/inventory.json; its actions are not checked for controls`);
   if (captures.length) console.log(`\nlayout (${captures.map((c) => c.target).join(", ")}): ${found.length ? `${found.length} to fix\n  ${found.join("\n  ")}` : "ok"}`);
+  if (review.length) console.log(`layout, to review (design: native, a platform may draw this its own way): ${review.length}\n  ${review.join("\n  ")}`);
   return code || (found.length ? 1 : 0);
 }
 

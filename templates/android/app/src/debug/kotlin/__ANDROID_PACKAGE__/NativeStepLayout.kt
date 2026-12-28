@@ -64,7 +64,8 @@ private fun element(node: SemanticsNode, origin: IntArray, density: Float): Json
     val toggle = config.getOrNull(SemanticsProperties.ToggleableState)
     val kind = when {
         config.contains(SemanticsActions.SetText) -> "field"
-        toggle != null || role == Role.Switch || role == Role.Checkbox || role == Role.RadioButton -> "switch"
+        // A radio button is a button with `selected`: iOS has no kind of its own for one.
+        toggle != null || role == Role.Switch || role == Role.Checkbox -> "switch"
         config.contains(SemanticsActions.OnClick) || role == Role.Button || role == Role.Tab -> "button"
         role == Role.Image -> "image"
         text.isNotEmpty() -> "text"
@@ -81,6 +82,8 @@ private fun element(node: SemanticsNode, origin: IntArray, density: Float): Json
         if (!value.isNullOrEmpty()) put("value", value)
         put("enabled", !config.contains(SemanticsProperties.Disabled))
         if (config.getOrNull(SemanticsProperties.Selected) == true) put("selected", true)
+        // Cut by the screen's edge or a scrolling parent: `boundsInRoot` is the visible part, `size` the whole.
+        if (bounds.height < node.size.height - 1 || bounds.width < node.size.width - 1) put("clipped", true)
         putJsonArray("frame") {
             add(((bounds.left + origin[0]) / density).roundToInt())
             add(((bounds.top + origin[1]) / density).roundToInt())

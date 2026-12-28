@@ -351,7 +351,7 @@ Changing `design` in an existing project is not a switch. It is planned work (st
 **R22 · A control that sends an action carries the action's name as its id.** *shot*
 The id is the accessibility identifier on iOS and the test tag on Android: `.accessibilityIdentifier("signOut")`, `Modifier.testTag("signOut")`. Where the screen has one control per item, the id is the name, a colon and the item's key: `openProduct:tea`. A control that opens the choices of an action (a menu, a picker) carries the action's name.
 
-Behavior tests send actions to the node, so they pass on a screen whose button was never wired, and a screenshot cannot show it either. With the ids, `nativestep shot` checks that every action of the focused node has a control on the screen, and that both platforms name their controls the same (COMPONENTS.md §9, G3).
+Behavior tests send actions to the node, so they pass on a screen whose button was never wired, and a screenshot cannot show it either. With the ids, `nativestep shot` checks that every action of the focused node has a control on the screen, and compares what the two platforms show: a failure in `shared` design, a list for the review in `native` (COMPONENTS.md §9, G3).
 
 Two kinds of action have no id:
 

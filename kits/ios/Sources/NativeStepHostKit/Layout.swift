@@ -70,6 +70,8 @@ private func element(_ object: NSObject, screen: CGRect) -> JSONValue? {
         "frame": [.int(Int(frame.minX.rounded())), .int(Int(frame.minY.rounded())),
                   .int(Int(frame.width.rounded())), .int(Int(frame.height.rounded()))],
     ]
+    // Cut by the screen's edge: a list goes on below it. The other platform's screen may end a row earlier or later.
+    if !screen.insetBy(dx: -1, dy: -1).contains(frame) { o["clipped"] = .bool(true) }
     // SwiftUI's accessibility nodes are not UIAccessibilityIdentification, but they answer the selector.
     if object.responds(to: Selector(("accessibilityIdentifier"))),
        let id = object.value(forKey: "accessibilityIdentifier") as? String, !id.isEmpty {

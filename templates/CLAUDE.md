@@ -54,7 +54,7 @@ Both must pass, on all tests and not only the feature's. A gate you could not ru
 - **Both platforms, same names.** Node, action, service, method and parameter names are identical on iOS and Android (R5, R12). A change on one side is half a change.
 - **Core knows no platform.** No UIKit, SwiftUI, `android.*` or `androidx.*` in Core (R1); time, randomness and ids come from the `Clock` and `IdGenerator` services (R6).
 - **With `design: shared`, a view draws only with `Shared/Design`** (R21). A color, size or component the system lacks goes into `docs/design/system.md` and both platforms first.
-- **A control carries the name of the action it sends** as its id, the same on both platforms: `.accessibilityIdentifier("signOut")`, `Modifier.testTag("signOut")` (R22). `nativestep shot` fails on an action without a control and on a text or control only one platform shows.
+- **A control carries the name of the action it sends** as its id, the same on both platforms: `.accessibilityIdentifier("signOut")`, `Modifier.testTag("signOut")` (R22). `nativestep shot` fails on an action without a control and, with `design: shared`, on a text or control only one platform shows.
 - **A `done` checkpoint is never edited.** New behavior is a new acceptance criterion and a new checkpoint.
 - **One commit per checkpoint**, named `<feature> <cp>: <what the user can do>`.
 - **Drive the app over the protocol**, not by tapping: `nativestep session start --target ios`, then `nativestep ls` and `nativestep do <action>`.

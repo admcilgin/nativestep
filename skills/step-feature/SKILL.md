@@ -71,7 +71,7 @@ Without a reference, drop `flutter` from `--target` and write the shots to the c
 
 A shot shows the state where the test ends. Pick the tests that end in the states to review; a state that no test ends in needs a test of its own, not a shot taken by hand. For a loading state, write a test that ends while the call is in flight (a fixture with `delayMs`) and shoot it with `--no-wait`.
 
-`nativestep shot` also compares the two native layouts and exits 1 on a finding (COMPONENTS.md §1): an action no control sends (R22), or a text, a control or a state that one platform lacks. Fix each in the view, or list an action that has no control on purpose in the screen's `noControl`, and take the shots again.
+`nativestep shot` also compares the two native layouts and exits 1 on a finding (COMPONENTS.md §1): an action no control sends (R22), or, in `shared` design, a text, a control or a state that one platform lacks. In `native` design those differences are listed for step-ui-review and do not fail the run. Fix each in the view, or list an action that has no control on purpose in the screen's `noControl`, and take the shots again.
 
 Then run step-ui-review on each set. Blocking differences are fixed in the view (step-screen §5) and the shots are taken again. `INVALID` means the shots do not show the same state; fix the test or the fixture timing and take them again. Do not judge an `INVALID` set.
 

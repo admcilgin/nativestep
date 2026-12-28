@@ -107,6 +107,7 @@ What the screen draws, read from the platform's accessibility tree: the views, w
 - `value`: a field's content, never a password's; `"1"` or `"0"` for a switch. A platform may add a value of its own to other kinds, such as a tab's badge.
 - `id`: the element's accessibility identifier on iOS, its test tag on Android. A control that sends an action carries the action's name (ARCHITECTURE.md R22). Platforms give some of their own elements an id too.
 - `enabled`, and `selected` when it is true.
+- `clipped`, when the screen's edge cuts the element: the content goes on beyond it.
 - `frame`: `[x, y, width, height]` from the top left of the screen, in points on iOS and dp on Android. `screen` is in the same unit.
 
 The layout is the screen at the moment of the request. After a `do`, poll `ls` until `busy` is `false` and let the animation end before asking.

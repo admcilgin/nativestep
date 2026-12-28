@@ -40,7 +40,7 @@ What must match the reference in both modes:
 - **States:** which elements are shown, hidden or disabled.
 - **Hierarchy:** what is primary, what is secondary, what is an error.
 - **Colors:** colors that carry meaning, such as errors and the brand color.
-- **Controls:** every action the screen's node offers has a control on screen that sends it. Tests drive the node, so a poster or row that cannot be tapped still passes them; a shot cannot show it either. `nativestep shot` checks this from the layout it saves next to each shot (`<stem>-<target>.layout.json`), and that both platforms show the same texts, controls and states; each line it prints under `layout` is a blocking difference, fixed before the shots are compared. The id says which action a control is meant for, not that its tap sends it: for each new control, still tap it once on the device and see the screen change.
+- **Controls:** every action the screen's node offers has a control on screen that sends it. Tests drive the node, so a poster or row that cannot be tapped still passes them; a shot cannot show it either. `nativestep shot` checks this from the layout it saves next to each shot (`<stem>-<target>.layout.json`), and that both platforms show the same texts, controls and states. Each line under `to fix` is a blocking difference, fixed before the shots are compared. In `native` design the differences between the platforms come under `to review` instead: judge each as a platform's own way of drawing the screen (not a difference) or as something one platform forgot (blocking). The id says which action a control is meant for, not that its tap sends it: for each new control, still tap it once on the device and see the screen change.
 
 ## 3. Grade
 
