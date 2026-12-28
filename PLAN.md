@@ -343,6 +343,24 @@ Yeni iki test referansta bilerek kırmızı. Headless iOS ve Android'de 69/69 ge
 
 **Bitti:** sıfırdan bir uygulama step-start'tan ilk checkpoint'e kadar gate'lerden geçiyor; göç edilmiş bir uygulama `migrate finish` sonrası yeni bir feature'ı dokümandan ekliyor.
 
+## M10 · Araçlar, raporlar ve dokümanlar
+
+- Hız: `nativestep test` ve `shot` hedeflerin build'ini aynı anda koşuyor
+- Takip: `report` ekran görüntülerini ve kanıt bağlantılarını gösteriyor; `doctor` emülatörü telefondan ayırıyor
+- Ajan araçları: repo için `AGENTS.md`, üretilen proje için `CLAUDE.md`, site için `llms.txt`
+- Güncellik: Android şablonunun araç sürümleri
+
+- İlerleme (2026-12-27):
+  1. `nativestep test` ve `shot`: hedeflerin `build` (cihazda `device.build`) komutları aynı anda, `device.setup` ve testler sırayla koşuyor; simülatörde yalnızca öndeki uygulama dinlediği için kurulum paralelleşmiyor. Özet satırı build ve test süresini ayrı veriyor, başlamayan hedefte hangi adımın düştüğünü söylüyor.
+  2. `JAVA_HOME` yoksa CLI Android Studio'nun JDK'sını bulup koşturduğu her komuta veriyor; ayarlı bir `JAVA_HOME`'a dokunmuyor. `doctor` bunu `ok` satırında yazıyor.
+  3. `doctor`: adb'deki telefon emülatör sayılmıyor (`warn`), birden çok cihazda `ANDROID_SERIAL` öneriyor.
+  4. `nativestep report`: ilerleme çubuğu, feature içindekiler, gate açıklaması, her adımın kanıt bağlantısı, kanıt klasörlerindeki ekran görüntüleri (durum başına bir satır, hedefler yan yana), kırmızı test ve "need attention" kutuları. Basket örneğinde 6 feature ve 16 kanıt klasörüyle açıldı.
+  5. `nativestep` (argümansız) komutları ne işe yaradığına göre gruplayıp birer satırla anlatıyor.
+  6. Android şablonu: AGP 9.1.0 → 9.5.3, Kotlin 2.4.0 → 2.5.0, Gradle 9.3.1 → 9.9.4, activity-compose 1.13.0 → 1.13.1, kotlinx-serialization 1.12.0 → 1.13.0. Compose BOM 2026.09.00'da kaldı: 2026.11 ve sonrası (Compose 1.13) `compileSdk 37.1` istiyor, şablon 37. iOS tarafı (Swift tools 6.0, iOS 17, XcodeGen) Xcode 27.3 ile derleniyor, değişmedi.
+  7. Dokümanlar: README baştan (hızlı başlangıç, akış şeması, gate ve komut tabloları, ajanlar için bölüm); GUIDE'a kısa yol tablosu ve "When a run fails"; ARCHITECTURE'a kural dizini (R1–R20), PROTOCOL'e "At a glance", COMPONENTS'e "Find it fast". Bölüm numaraları ve GUIDE başlıkları değişmedi: kod, skill'ler ve `how.html` bunlara bağlanıyor.
+  8. Yeni dosyalar: `AGENTS.md` (bu repoyu değiştiren ajan için; `CLAUDE.md` onu içe alıyor), `templates/CLAUDE.md` (üretilen projede ajanın başlangıç haritası), `llms.txt`.
+- İlerleme (2026-12-28): 0.2.4. CLI, kit'ler ve plugin aynı sürümde; kit'lerde değişen yalnızca Android'in Kotlin ve kotlinx-serialization sürümü, `kits update` 0.2.3'teki projelere bunu taşıyor.
+
 ## Verilen kararlar
 
 | Karar | Seçim | Gerekçe | Tarih |
@@ -366,6 +384,10 @@ Yeni iki test referansta bilerek kırmızı. Headless iOS ve Android'de 69/69 ge
 | UI review modeli | G3'ü kodu yazan model yapıyor; ayrı bir vision modeli yok | Ek bir model ve kurulum gerekmiyor; `step-ui-review` geçerlilik ve önem kuralları sabit. | 2026-12-21 |
 | Referanssız gate zamanlaması | G0–G2 her checkpoint'te; cihaz koşusu, G3, G4 ve G5 feature kapanışında bir kez. Gerçek servis ekleyen checkpoint'te G4 hemen ve iki koşu. G0 mekanik: `status` kabul kriterlerini test başlıklarından sayar. İlk iki doküman baştan, diğerleri sırası gelince. Göç yolu değişmedi. | pdftool denemesi (2026-12-21): 164 dakikada 12 checkpoint, 6 ekrandan 2'si bitti. Checkpoint başına onay 2 checkpoint sonra bırakıldı, 9 checkpoint `attention`'da kaldı. 28 alt ajanın 26'sı G4'tü; G4 bulguları gerçek servis checkpoint'lerinde toplandı. Kazanç ölçülmedi; yeni bir uygulamada denenecek. | 2026-12-22 |
 | `nativestep report` | `status`'un okuduğu dosyalardan tek HTML sayfası: feature'lar, adımlar, gate'ler, kararlar. Gate değil; hiçbir adım ona bağlı değil. | Yapılanların özeti ajan düzyazısı yerine makineyle üretiliyor; pdftool'da 66 ms. | 2026-12-22 |
+| Hedef build'leri | `test` ve `shot` build'leri paralel, kurulum ve testler sıralı | Build'ler bir şey paylaşmıyor; simülatörde yalnızca öndeki uygulama dinlediği için kurulum sırayla. | 2026-12-27 |
+| `JAVA_HOME` | Ayarlı değilse CLI Android Studio'nun JDK'sını kullanır | Kurulumdaki bir adım kalkıyor; ayarlı değer değişmiyor. | 2026-12-27 |
+| Projede `CLAUDE.md` | `init` şablondan bir tane yazar; projeye özel bilgi taşımaz | Yeni bir oturum `status`'tan başlamayı ve hangi skill'in ne için olduğunu dosyadan öğreniyor; projeye özel bilgi yine `spec/` ve `docs/` altında. | 2026-12-27 |
+| Compose BOM | 2026.09.00'da kalır | 2026.11+ `compileSdk 37.1` ve o SDK platformunun kurulmasını istiyor; yükseltme ayrı bir karar. | 2026-12-27 |
 
 ## Açık kararlar
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { parseArgs, UsageError } from "./config.ts";
+import { findJdk, JAVA_HOME_GIVEN, parseArgs, UsageError } from "./config.ts";
 import { doctor } from "./doctor.ts";
 import { init } from "./init.ts";
 import pkg from "../package.json";
@@ -12,27 +12,39 @@ import { status } from "./status.ts";
 import { daemon, doAction, ls, sessionStart, sessionStop } from "./session.ts";
 import { shot, test } from "./test.ts";
 
-const USAGE = `usage:
-  nativestep --version
-  nativestep doctor [--json]
-  nativestep init <dir> --app <Name> --ios-bundle-id <id> --android-package <package> [--reference <flutter-path>] [--force]
+const USAGE = `usage: nativestep <command>   (--json where shown prints JSON for scripts and agents)
+
+where things stand
+  nativestep status [--screens | --features] [--json]    progress, the next checkpoint, gates that need attention
+  nativestep report [--out <file>]                       one HTML page: features, steps, gates, shots, decisions
+  nativestep doctor [--json]                             checks the machine and the project
+
+check the work
+  nativestep test [filter...] [--target a,b] [--device]  the behavior tests on each target (headless unless --device)
+  nativestep lint [--json]                               the architecture rules a machine can check
+  nativestep shot <test-file> [--name <test>] --target a,b [--out <dir>] [--no-wait]
+                                                         a screenshot of each target at the test's final state
+
+drive a running app
   nativestep session start --target <t> [--fixtures a,b] [--route <url>] [--device] [--json]
-  nativestep session stop [--target <t>]
-  nativestep ls [--target <t>] [--json]
+  nativestep ls [--target <t>] [--json]                  the focused screen: state and actions
   nativestep do <action> [json] [--target <t>] [--no-wait] [--json]
-  nativestep kits update [--dry-run]
-  nativestep lint [--json]
-  nativestep migrate finish [--dry-run] [--force]
-  nativestep report [--out <file>]
-  nativestep scan [<flutter-path>] [--json]
-  nativestep status [--screens | --features] [--json]
-  nativestep test [filter...] [--target a,b] [--device]
-  nativestep shot <test-file> [--name <test>] --target a,b [--out <dir>] [--no-wait]`;
+  nativestep session stop [--target <t>]
+
+set up and maintain
+  nativestep init <dir> --app <Name> --ios-bundle-id <id> --android-package <package> [--reference <flutter-path>] [--force]
+  nativestep scan [<flutter-path>] [--json]              raw facts of a Flutter project, into spec/inventory.json
+  nativestep kits update [--dry-run]                     brings the project's kits/ up to this nativestep's
+  nativestep migrate finish [--dry-run] [--force]        retires the Flutter reference
+  nativestep --version`;
 
 const BOOLEANS = ["device", "json", "no-wait", "force", "screens", "features", "dry-run"];
 
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
+  // Gradle and the Android host need a JDK. Without JAVA_HOME, Android Studio's is used for every command this one runs.
+  const jdk = JAVA_HOME_GIVEN ? undefined : findJdk();
+  if (jdk) process.env.JAVA_HOME = jdk;
   if (command === undefined || ["help", "--help", "-h"].includes(command) || rest.includes("--help") || rest.includes("-h")) {
     console.log(USAGE);
     return command === undefined ? 2 : 0;

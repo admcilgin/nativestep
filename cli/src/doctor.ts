@@ -1,7 +1,7 @@
 // `nativestep doctor` (COMPONENTS.md §1): checks the machine and the project before the first command fails.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { type Args, type Project, loadProject, sh, UsageError } from "./config.ts";
+import { type Args, JAVA_HOME_GIVEN, type Project, loadProject, sh, UsageError } from "./config.ts";
 import { KITS_VERSION } from "./kits.ts";
 
 export interface Check {
@@ -32,6 +32,15 @@ export function flutterNeed(project: Project | undefined): Check["level"] | unde
   return Object.values(project.config.targets).some((t) => t.role === "reference") ? "fail" : undefined;
 }
 
+/** A phone on adb is not an emulator, and with two devices adb refuses to pick: both would fail a device run later. */
+export function emulatorCheck(serials: string[], chosen: string | undefined): [Check["level"], string] {
+  const emulators = serials.filter((s) => s.startsWith("emulator-"));
+  const others = serials.filter((s) => !s.startsWith("emulator-"));
+  if (!emulators.length) return ["warn", `none running${others.length ? ` (connected: ${others.join(", ")})` : ""}; device runs need one: emulator -avd <name>`];
+  if (serials.length > 1 && !chosen) return ["warn", `${emulators[0]} is running, with ${serials.length - 1} other device(s) on adb; say which one: export ANDROID_SERIAL=${emulators[0]}`];
+  return ["ok", emulators.join(", ")];
+}
+
 /** Checks that read only the project, not the machine. */
 export function projectChecks(project: Project): Check[] {
   const kits = project.config.kits;
@@ -55,13 +64,15 @@ export function checks(project: Project | undefined): Check[] {
   }
   add(has("xcodegen") ? "ok" : "fail", "xcodegen", has("xcodegen") ? "found" : "not found; brew install xcodegen");
 
-  const java = process.env.JAVA_HOME;
-  if (!java) add("fail", "JAVA_HOME", 'not set; Android Studio\'s JDK works: export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"');
-  else add(existsSync(join(java, "bin/java")) ? "ok" : "fail", "JAVA_HOME", existsSync(join(java, "bin/java")) ? java : `${java} has no bin/java`);
+  const java = process.env.JAVA_HOME; // `main` fills it in with Android Studio's JDK when the shell has none
+  if (!java) add("fail", "JAVA_HOME", "not set, and Android Studio's JDK was not found; install Android Studio or export JAVA_HOME=<a JDK 17 or later>");
+  else if (!existsSync(join(java, "bin/java"))) add("fail", "JAVA_HOME", `${java} has no bin/java`);
+  else add("ok", "JAVA_HOME", JAVA_HOME_GIVEN ? java : `${java} (Android Studio's JDK; used because JAVA_HOME is not set)`);
   if (!has("adb")) add("warn", "android emulator", "adb not found; add Android SDK platform-tools to PATH for device runs");
   else {
-    const devices = sh("adb devices", process.cwd()).output.split("\n").slice(1).filter((l) => /\tdevice$/.test(l));
-    add(devices.length ? "ok" : "warn", "android emulator", devices.length ? devices.map((l) => l.split("\t")[0]).join(", ") : "none running; device runs need one: emulator -avd <name>");
+    const serials = sh("adb devices", process.cwd()).output.split("\n").slice(1).filter((l) => /\tdevice$/.test(l)).map((l) => l.split("\t")[0]!);
+    const [level, detail] = emulatorCheck(serials, process.env.ANDROID_SERIAL);
+    add(level, "android emulator", detail);
   }
 
   const need = flutterNeed(project);

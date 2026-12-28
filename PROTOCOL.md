@@ -4,6 +4,18 @@ The CLI and the test SDK talk to every target with the same protocol: the Flutte
 
 The conformance tests live in `templates/spec/tests/_sample/`, and every target must pass them (COMPONENTS.md §6).
 
+**At a glance**
+
+| | |
+|---|---|
+| Wire format | One JSON message per line; one response per request, in order (§1, §2) |
+| Commands | `hello` → `start` → any number of `ls` and `do` → `stop` (§3) |
+| What you get back | The focused node: its `name`, `state`, `actions`, the `path` to it, and `busy` (§4) |
+| How to wait | Poll `ls` until `busy` is `false`, or until the state you expect; never sleep (§3 `do`) |
+| Services in a session | Answered from the fixture document sent with `start`; a call without a match, or any network request, poisons the session (§6, §7) |
+| Errors | `{ "ok": false, "error": { "code", "message", … } }`; the codes are in §8 |
+| Try it | `nativestep session start --target ios`, then `nativestep ls` and `nativestep do <action>` (COMPONENTS.md §1) |
+
 ## 1. Transport
 
 - Messages are UTF-8 JSON, one message per line (NDJSON).

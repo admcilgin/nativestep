@@ -1,7 +1,7 @@
 // `nativestep test` and `nativestep shot` (COMPONENTS.md §1).
 import { existsSync, mkdirSync, realpathSync, rmSync, symlinkSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
-import { type Args, flag, loadProject, type Mode, modeFor, prepare, type Project, target, targetEnv, UsageError } from "./config.ts";
+import { type Args, build, flag, loadProject, type Mode, modeFor, type Project, setup, target, targetEnv, UsageError } from "./config.ts";
 
 /** Lets spec files import `@nativestep/test` from the project's vendored kit, without an install step. */
 function linkTestSdk(project: Project) {
@@ -34,8 +34,15 @@ interface Run {
   skip?: string;
 }
 
-function runAll(project: Project, runs: Run[]): number {
+const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+
+async function runAll(project: Project, runs: Run[]): Promise<number> {
   linkTestSdk(project);
+  const active = runs.filter((r) => !r.skip);
+  // The targets' builds share nothing, so they run at the same time. Setup and the tests run one target at a time:
+  // on a simulator only the app in front listens (PROTOCOL.md §1).
+  if (active.length > 1) console.log(`building ${active.map((r) => r.name).join(", ")} …`);
+  const built = new Map(await Promise.all(active.map(async (r) => [r.name, await build(project, r.name, r.mode)] as const)));
   const summary: string[] = [];
   let failed = false;
   for (const run of runs) {
@@ -44,7 +51,8 @@ function runAll(project: Project, runs: Run[]): number {
       continue;
     }
     console.log(`\n── ${run.name} (${run.mode}) ──`);
-    let ok = prepare(project, run.name, run.mode);
+    const b = built.get(run.name)!;
+    let ok = b.ok && setup(project, run.name, run.mode);
     if (ok) {
       const started = performance.now();
       // A device run's first test waits for a cold app start and the connection; bun's 5 s default is too short.
@@ -56,9 +64,9 @@ function runAll(project: Project, runs: Run[]): number {
         stderr: "inherit",
       });
       ok = r.exitCode === 0;
-      summary.push(`${run.name}: ${ok ? "pass" : "FAIL"} (${Math.round(performance.now() - started)} ms)${run.report}`);
+      summary.push(`${run.name}: ${ok ? "pass" : "FAIL"} (build ${secs(b.ms)}, tests ${secs(performance.now() - started)})${run.report}`);
     } else {
-      summary.push(`${run.name}: FAIL (not started)`);
+      summary.push(`${run.name}: FAIL (not started: ${b.ok ? "device.setup" : "build"} failed)`);
     }
     failed ||= !ok;
   }
@@ -66,7 +74,7 @@ function runAll(project: Project, runs: Run[]): number {
   return failed ? 1 : 0;
 }
 
-export function test(args: Args): number {
+export function test(args: Args): Promise<number> {
   const project = loadProject();
   const results = join(project.stateDir, "results");
   mkdirSync(results, { recursive: true });
@@ -99,7 +107,7 @@ export function test(args: Args): number {
 }
 
 /** Replays a test on device targets and saves a screenshot of each target at the test's final state. */
-export function shot(args: Args): number {
+export function shot(args: Args): Promise<number> {
   const [file] = args.positional;
   if (!file) throw new UsageError("usage: nativestep shot <test-file> [--name <test>] --target a,b [--out <dir>] [--no-wait]");
   const project = loadProject();

@@ -11,6 +11,33 @@ Each rule says how it is checked:
 
 The compiled form of this document is the `Sample` screen in the templates (`templates/`). This document describes the shape. If the two disagree, both are fixed together.
 
+**Rule index**
+
+| Rule | In one line | Checked by | § |
+|---|---|---|---|
+| R1 | Core does not depend on the platform | lint | 1 |
+| R2 | Dependencies point one way: Mobile → Core, Host → Core | compiler | 1 |
+| R3 | Core is built from a single entry point, `AppCore(services:)` | test | 1 |
+| R4 | Every external dependency is a protocol in Core, passed in through the constructor | review | 2 |
+| R5 | Services have the same shape on both platforms | lint · test | 2 |
+| R6 | Time, randomness and id generation are services too | lint | 2 |
+| R7 | Every screen has a ViewModel of a fixed shape: `State`, `Action`, `Message`, `send`, `update` | review | 3 |
+| R8 | State changes only inside `update` | review | 3 |
+| R9 | The view only reads `state` and calls `send` | review | 3 |
+| R10 | Every ViewModel has a node | lint | 4 |
+| R11 | Everything visible is in `state`; everything the user can do is in `actions` | review | 4 |
+| R12 | Node and action names are identical on both platforms | lint | 4 |
+| R13 | A parameterized action defines its input with a schema | test | 4 |
+| R14 | Navigation is state, and it lives in Core | review | 5 |
+| R15 | Navigators lend actions: `goBack`, `selectTab`, `dismiss` | test | 5 |
+| R16 | Deep links are resolved in Core | test | 5 |
+| R17 | Every feature has its own folder, the same on both platforms | lint | 6 |
+| R18 | Features do not construct each other's ViewModels | review | 6 |
+| R19 | There is no network in a behavior session | test | 7 |
+| R20 | The protocol server does not ship in release builds | lint | 7 |
+
+`nativestep lint` checks R1, R5, R6, R10, R12, R17 and R20. A rule number is never reused or renumbered.
+
 ## 1. Modules
 
 Each platform has three parts:
@@ -279,12 +306,15 @@ On iOS, the code that starts the server is inside `#if DEBUG`. On Android, the s
 
 | | iOS | Android |
 |---|---|---|
-| Language | Swift 6 | Kotlin 2.x |
+| Language | Swift 6 (language mode 6, tools 6.0) | Kotlin 2.x |
 | UI | SwiftUI | Jetpack Compose |
 | Minimum version | iOS 17 | minSdk 26 |
 | State observation | Observation (`@Observable`) | `StateFlow` |
 | Concurrency | async/await, `@MainActor` ViewModels | coroutines, the kit's `EffectRunner` |
 | Serialization | Codable | kotlinx.serialization |
 | Project generation | XcodeGen (`project.yml`) | Gradle Kotlin DSL and version catalog |
+| SDK | built with the installed Xcode | `compileSdk` and `targetSdk` 37, JVM target 17 |
+
+The exact tool versions of a new project (Android Gradle plugin, Kotlin, Compose BOM, Gradle) are in `templates/android/gradle/libs.versions.toml` and the Gradle wrapper; they are raised only together with a build of the template (AGENTS.md).
 
 A project decision that departs from these defaults is written to that project's `spec/memory.md`.

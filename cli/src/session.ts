@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { Connection, PROTOCOL_VERSION } from "../../kits/test-sdk/src/connection.ts";
 import { loadFixtures } from "../../kits/test-sdk/src/fixtures.ts";
-import { type Args, flag, loadProject, modeFor, prepare, type Project, target, UsageError } from "./config.ts";
+import { type Args, build, flag, loadProject, modeFor, type Project, setup, target, UsageError } from "./config.ts";
 import { COMPILED } from "./init.ts";
 import { printResponse } from "./output.ts";
 
@@ -73,7 +73,7 @@ export async function sessionStart(args: Args): Promise<number> {
   const path = socketPath(project, name);
 
   if (!(await running(project, name))) {
-    if (!prepare(project, name, mode)) return 1;
+    if (!(await build(project, name, mode)).ok || !setup(project, name, mode)) return 1;
     mkdirSync(sessionsDir(project), { recursive: true });
     const log = join(sessionsDir(project), `${name}.log`);
     const daemon = spawn(process.execPath, [...(COMPILED ? [] : [Bun.main]), "__session-daemon", name, mode], {

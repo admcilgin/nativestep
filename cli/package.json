@@ -1,6 +1,6 @@
 {
   "name": "nativestep",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "The nativestep command-line tool (COMPONENTS.md §1)",
   "type": "module",
   "bin": { "nativestep": "src/main.ts" }
