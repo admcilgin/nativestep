@@ -128,7 +128,7 @@ nativestep/
 │                   step-plan, step-feature, step-fix, step-test, step-screen,
 │                   step-ui-review, step-arch-review
 ├── examples/       sample apps for development and pilots
-└── index.html · how.html · docs.html · site/ · install.sh · llms.txt
+└── index.html · how.html · deck.html · docs.html · site/ · install.sh · llms.txt
                     the GitHub Pages site, served from main as-is (.nojekyll);
                     docs.html renders the Markdown files above
 ```
