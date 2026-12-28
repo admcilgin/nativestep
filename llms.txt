@@ -1,0 +1,34 @@
+# nativestep
+
+> A toolkit for building native iOS (SwiftUI) and Android (Compose) apps with agents: two separate codebases that pass the same behavior tests. Migrate a Flutter app screen by screen, or start a new app from feature docs, then develop feature by feature in small gated checkpoints. A CLI (`nativestep`), kits and templates, and skills shipped as a Claude Code plugin.
+
+The Markdown below is served as-is. Section numbers (`COMPONENTS.md §1`) and rule numbers (`R1`–`R20`) are stable references.
+
+## Start here
+
+- [README](https://admcilgin.github.io/nativestep/README.md): what it is, quick start, everyday commands
+- [Guide](https://admcilgin.github.io/nativestep/GUIDE.md): install, a first migration or a new app, the gates, daily work, troubleshooting
+
+## Reference
+
+- [Architecture](https://admcilgin.github.io/nativestep/ARCHITECTURE.md): the target native architecture and its rules R1–R20
+- [Protocol](https://admcilgin.github.io/nativestep/PROTOCOL.md): the JSON protocol every target speaks, fixtures, error codes
+- [Components](https://admcilgin.github.io/nativestep/COMPONENTS.md): CLI commands, test SDK, kits, templates, skills, project files, gates
+
+## Skills
+
+- [step-start](https://admcilgin.github.io/nativestep/skills/step-start/SKILL.md): start a new app from an idea
+- [step-adopt](https://admcilgin.github.io/nativestep/skills/step-adopt/SKILL.md): start a migration of a Flutter app
+- [step-reference](https://admcilgin.github.io/nativestep/skills/step-reference/SKILL.md): make the Flutter app a test target
+- [step-plan](https://admcilgin.github.io/nativestep/skills/step-plan/SKILL.md): features, order and checkpoints
+- [step-feature](https://admcilgin.github.io/nativestep/skills/step-feature/SKILL.md): one feature through its checkpoints and gates
+- [step-test](https://admcilgin.github.io/nativestep/skills/step-test/SKILL.md): behavior tests and fixtures for a checkpoint
+- [step-screen](https://admcilgin.github.io/nativestep/skills/step-screen/SKILL.md): one checkpoint's screens on one platform
+- [step-fix](https://admcilgin.github.io/nativestep/skills/step-fix/SKILL.md): a bug as a red test, then the fix
+- [step-ui-review](https://admcilgin.github.io/nativestep/skills/step-ui-review/SKILL.md): compare screenshots of one state
+- [step-arch-review](https://admcilgin.github.io/nativestep/skills/step-arch-review/SKILL.md): review changes against the architecture rules
+
+## Optional
+
+- [Working on nativestep itself](https://admcilgin.github.io/nativestep/AGENTS.md): how to change this repository
+- [Plan](https://admcilgin.github.io/nativestep/PLAN.md): build plan and decisions, in Turkish

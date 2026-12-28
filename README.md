@@ -1,70 +1,157 @@
 # nativestep
 
-**Website and docs: [admcilgin.github.io/nativestep](https://admcilgin.github.io/nativestep/)** · [Releases](https://github.com/admcilgin/nativestep/releases)
+**Build native iOS and Android apps with agents: two codebases, one set of behavior tests.**
 
-A toolkit for building native iOS (SwiftUI) and Android (Compose) apps with agents, as two separate codebases that pass the same behavior tests. It covers two starts and one way of working after them:
+[Website](https://admcilgin.github.io/nativestep/) · [Guide](GUIDE.md) · [Docs](https://admcilgin.github.io/nativestep/docs.html) · [Releases](https://github.com/admcilgin/nativestep/releases)
 
-- **Migrate** a cross-platform app to native, screen by screen, with the old app as the test reference. Flutter is the first supported source.
-- **Start** a new app from feature docs, with no app to migrate.
-- **Develop** either one afterwards: features in small checkpoints, each through the tests and lint, with the reviews and your approval once per feature. Progress and gate results are in `nativestep status`, and `nativestep report` writes one page of what was done.
+nativestep is a CLI, a set of kits and templates, and a Claude Code plugin. Together they let an agent write a SwiftUI app and a Compose app separately, in small checkpoints, while the same tests hold both to the same behavior.
 
-The approach is adapted from Shopify's [Reflex](https://shopify.engineering/reflex) and [Helix](https://shopify.engineering/helix) posts. Native code is written twice; behavior tests are written once. Agents work in small checkpoints, and every checkpoint passes the same gates.
+| You have | You get | Start with |
+|---|---|---|
+| A Flutter app | The same app, native, migrated screen by screen with the Flutter app as the test reference | [Guide §3](GUIDE.md#3-start-migrate-a-flutter-app) |
+| An idea | A new native app built from feature docs with numbered acceptance criteria | [Guide §4](GUIDE.md#4-start-a-new-app) |
+| A nativestep app | Features, changes and bug fixes, each through the same gates | [Guide §7](GUIDE.md#7-daily-work) |
+
+The approach is adapted from Shopify's [Reflex](https://shopify.engineering/reflex) and [Helix](https://shopify.engineering/helix) posts.
+
+## Quick start
+
+Needs a Mac with Xcode, XcodeGen, Android Studio, Bun 1.4.4 or later and Claude Code ([Guide §1](GUIDE.md#1-the-machine)).
+
+1. Install the CLI and the skills:
+
+   ```bash
+   curl -fsSL https://admcilgin.github.io/nativestep/install.sh | bash
+   ```
+
+2. Open a new terminal and check the machine. Every line should say `ok`; a `fail` names its fix:
+
+   ```bash
+   nativestep doctor
+   ```
+
+3. Open a new Claude Code session and ask for one of the two starts:
+
+   ```
+   /nativestep:step-start     a new app
+   /nativestep:step-adopt     a migration of a Flutter app
+   ```
+
+The skills ask for the app's name, bundle id and package, create both projects, and hand you each decision to approve. The [guide](GUIDE.md) walks through both starts to the first finished checkpoint.
+
+## How the work flows
+
+```
+   idea or Flutter app
+            │   step-start · step-adopt
+            ▼
+   feature docs / profile ──► step-plan ──► features → checkpoints   (spec/inventory.json)
+                                                │
+                    ┌───────────────────────────┘   step-feature, one checkpoint at a time
+                    ▼
+     tests first ──► iOS and Android in parallel ──► gates G0–G5 ──► commit
+     (step-test)      (step-screen × 2)               evidence in spec/evidence/
+                                                │
+                                                ▼
+                       nativestep status · nativestep report   (what is done, what is next)
+```
+
+Every checkpoint passes the same gates before it counts as done:
+
+| Gate | Question it answers | Checked by |
+|---|---|---|
+| G0 Reference | Do the tests describe the right behavior? | The Flutter app, or acceptance criteria that each have a test |
+| G1 Behavior | Do iOS and Android behave the same? | `nativestep test`: the same test files on both |
+| G2 Lint | Is the architecture kept? | `nativestep lint` |
+| G3 UI review | Does it look right? | `nativestep shot` and a screenshot review |
+| G4 Architecture review | Is the code sound where lint cannot see? | Isolated review agents |
+| G5 Engineer | Do you accept it? | You, from `nativestep report` |
+
+When each gate runs, and what passes it, is in [COMPONENTS.md §9](COMPONENTS.md#9-gates).
+
+## Everyday commands
+
+| To | Run |
+|---|---|
+| See progress, the next checkpoint and gates that need attention | `nativestep status` |
+| See each checkpoint's gates and untested acceptance criteria | `nativestep status --features` |
+| Get one HTML page of features, gates, screenshots and decisions | `nativestep report` |
+| Run the behavior tests on both platforms | `nativestep test --target ios,android` |
+| Run them on the simulator and the emulator | `nativestep test --target ios,android --device` |
+| Check the architecture rules | `nativestep lint` |
+| Drive a running app by hand | `nativestep session start --target ios`, then `nativestep ls` and `nativestep do <action>` |
+| Check the machine and the project | `nativestep doctor` |
+
+`nativestep` with no arguments lists every command. All of them are described in [COMPONENTS.md §1](COMPONENTS.md#1-nativestep-cli).
 
 ## Principles
 
-1. **Unknown input, fixed output.** Every source project has its own architecture, packages and networking. The toolkit makes no assumptions about them. It discovers them in each project and writes what it finds into that project's own files. The target native architecture is the same in every project.
+1. **Unknown input, fixed output.** Every source project has its own architecture, packages and networking. The toolkit assumes nothing about them: it discovers them in each project and writes what it finds into that project's own files. The target native architecture is the same in every project.
 2. **Tests once, code twice.** iOS and Android are written separately and share no code. What they share is the behavior contract: the protocol, the tests and the fixtures.
 3. **The CLI does the mechanical work; agents do the work that needs judgment.** Rules that can be checked go to the linter. Discovery and writing go to skills.
-4. **Few documents, many templates and tests.** Templates that compile and tests that must pass describe the architecture. The documents in this repo are the contract itself. Each project gets at most three generated documents.
+4. **Few documents, many templates and tests.** Templates that compile and tests that must pass describe the architecture. The documents in this repo are the contract itself; a project gets only its own profile, feature docs and decisions.
 
 ## Documents
 
-All of them are also on the [website](https://admcilgin.github.io/nativestep/docs.html), with the skills.
-
-| File | Contents |
+| Read | When you want to |
 |---|---|
-| [GUIDE.md](GUIDE.md) | Install, then a first migration or a new app to its first checkpoint, the gates, and the daily loop afterwards. Start here. |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | The target native architecture and its numbered rules (R1–R20). `nativestep lint` and the reviewer agents report against these numbers. |
-| [PROTOCOL.md](PROTOCOL.md) | The JSON protocol spoken with every target, and the fixture format. The only interface the three platforms share. |
-| [COMPONENTS.md](COMPONENTS.md) | The components: CLI, test SDK, kits, Flutter adapter, templates, skills, project files and gates. |
-| [PLAN.md](PLAN.md) | Build plan, decisions, open questions and risks (in Turkish). |
+| [GUIDE.md](GUIDE.md) | Install, start a migration or a new app, understand the gates, work day to day, fix a failing run. **Start here.** |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Know the target native architecture and its rules R1–R20, which `nativestep lint` and the review agents report against |
+| [PROTOCOL.md](PROTOCOL.md) | Know the JSON protocol every target speaks, the fixture format and the error codes |
+| [COMPONENTS.md](COMPONENTS.md) | Look up a CLI command, the test SDK, a kit, the templates, a skill, a project file or a gate |
+| [AGENTS.md](AGENTS.md) | Change this repository, as an agent or a person |
+| [PLAN.md](PLAN.md) | Read the build plan, the decisions and the risks (in Turkish) |
+
+All of them, and the skills, are also on the [website](https://admcilgin.github.io/nativestep/docs.html).
+
+## For agents
+
+- **In an app built with nativestep**, the project's `CLAUDE.md` is the map: run `nativestep status` first, read `spec/memory.md`, then use the skill the request calls for.
+- **In this repository**, read [AGENTS.md](AGENTS.md): what to run for each kind of change, and the references that break quietly.
+- **From outside**, [llms.txt](llms.txt) indexes every document and skill as plain Markdown.
+- Commands that report something take `--json`. Exit codes are `0` success, `1` a test, lint rule or gate failed, `2` usage or configuration error. Output has no colors, spinners or prompts.
+- Section numbers (`COMPONENTS.md §1`) and rule numbers (`R1`–`R20`) are stable references; cite them.
 
 ## Repository layout
 
 ```
 nativestep/
-├── ARCHITECTURE.md · PROTOCOL.md · COMPONENTS.md · PLAN.md
+├── README.md · GUIDE.md · ARCHITECTURE.md · PROTOCOL.md · COMPONENTS.md · AGENTS.md · PLAN.md
 ├── cli/            the nativestep command-line tool (TypeScript, Bun)
 ├── kits/
 │   ├── test-sdk/   @nativestep/test: the behavior test SDK
 │   ├── ios/        NativeStepKit: nodes, navigators, effects, protocol server, fixtures, network guard
 │   ├── android/    nativestep-kit: the Kotlin/JVM counterpart of NativeStepKit
-│   └── flutter/    nativestep_adapter: protocol server and fixture recording for the Flutter reference app
-├── templates/      the project `nativestep init` creates: ios/, android/, spec/, nativestep.json, CI
+│   └── flutter/    nativestep_adapter: protocol server and fixtures for the Flutter reference app
+├── templates/      the project `nativestep init` creates: ios/, android/, spec/, nativestep.json, CLAUDE.md, CI
 ├── skills/         step-start (new app), step-adopt and step-reference (migration),
 │                   step-plan, step-feature, step-fix, step-test, step-screen,
 │                   step-ui-review, step-arch-review
-├── examples/       Sample apps for development and pilots
-└── index.html · docs.html · site/ · install.sh
+├── examples/       sample apps for development and pilots
+└── index.html · how.html · docs.html · site/ · install.sh · llms.txt
                     the GitHub Pages site, served from main as-is (.nojekyll);
                     docs.html renders the Markdown files above
 ```
 
 ## Status
 
-Version 0.2.3 is [released](https://github.com/admcilgin/nativestep/releases/latest): the CLI for macOS and Linux (arm64, x64), kits 0.2.3, and the skills plugin 0.2.3, under the MIT license. Two apps were migrated autonomously with the skills: Basket (12/12 checkpoints) and a movie tracker (13/13), each passing the same tests on Flutter, iOS and Android. New apps start with `step-start`, with feature docs as the reference; `nativestep migrate finish` turns a finished migration into the same kind of project, and `nativestep status` tracks checkpoints and their gates.
+Version 0.2.3 is [released](https://github.com/admcilgin/nativestep/releases/latest): the CLI for macOS and Linux (arm64, x64), kits 0.2.3, and the skills plugin 0.2.3, under the MIT license. Two apps were migrated autonomously with the skills: Basket (12/12 checkpoints) and a movie tracker (13/13), each passing the same tests on Flutter, iOS and Android. New apps start with `step-start`, with feature docs as the reference; `nativestep migrate finish` turns a finished migration into the same kind of project.
+
+`main` is ahead of 0.2.3 and ships with the next release: `nativestep test` builds its targets at the same time, the CLI finds Android Studio's JDK without `JAVA_HOME`, `nativestep report` shows screenshots and links each step to its evidence, and a new project gets a `CLAUDE.md` and current Android tool versions.
 
 Still open ([PLAN.md](PLAN.md)): runs with an engineer for the approval gates (G0, G5) and a second independent architecture review (G4), and [GUIDE.md](GUIDE.md) followed end to end on a clean Mac. The install itself is checked: `install.sh` from the live site installs the CLI and the plugin into an empty home directory.
 
-## Install
+## Develop nativestep itself
+
+[install.sh](install.sh) puts the `nativestep` CLI from the latest [release](https://github.com/admcilgin/nativestep/releases) in `~/.nativestep`, adds it to `PATH`, and installs the skills: the repo is a Claude Code plugin and its own marketplace ([GUIDE.md](GUIDE.md) §2). For the skills alone, in Claude Code 2.1.275 or later: `/plugin install nativestep --marketplace admcilgin/nativestep`.
+
+From a checkout, `bun cli/src/main.ts` is the CLI, and `bun cli/release.ts <target>` builds the release archive. Tests need Bun either way.
 
 ```bash
-curl -fsSL https://admcilgin.github.io/nativestep/install.sh | bash
+cd cli && bun test
 ```
 
-Then open a new terminal and run `nativestep doctor`: it checks Xcode, the simulator, XcodeGen, `JAVA_HOME` and the emulator. For the skills alone, in Claude Code 2.1.275 or later: `/plugin install nativestep --marketplace admcilgin/nativestep`.
-
-[install.sh](install.sh) puts the `nativestep` CLI from the latest [release](https://github.com/admcilgin/nativestep/releases) in `~/.nativestep`, adds it to `PATH`, and installs the skills: the repo is a Claude Code plugin and its own marketplace ([GUIDE.md](GUIDE.md) §2). `bun cli/release.ts <target>` builds the same archive from a checkout. From a checkout, `bun cli/src/main.ts` does the same. Tests still need Bun.
+A new project from the templates, with its conformance tests on both platforms:
 
 ```bash
 NS=$PWD
@@ -80,7 +167,7 @@ bun cli/src/main.ts init examples/native-sample --app Sample --ios-bundle-id dev
 
 In the examples `kits/` is a symlink to this repo's `kits/`, so a change to a kit is tested at once. To copy an example out of the repo, follow the link (`cp -RL`, `rsync -L`). Otherwise the copy's `kits/` points nowhere and `nativestep test` stops at `missing …/kits/test-sdk`.
 
-The Android target needs `JAVA_HOME` (Android Studio's bundled JDK works). Device runs (`--device`, and always for the Flutter reference) need a booted iOS simulator, a running Android emulator and XcodeGen; each target's `device.build` builds and installs the debug app.
+Device runs (`--device`, and always for the Flutter reference) need a booted iOS simulator, a running Android emulator and XcodeGen; each target's `device.build` builds and installs the debug app.
 
 ```bash
 cd examples/native-sample
@@ -88,3 +175,7 @@ bun ../../cli/src/main.ts test _sample --target flutter,ios,android --device
 bun ../../cli/src/main.ts session start --target ios --device
 bun ../../cli/src/main.ts do load
 ```
+
+## License
+
+[MIT](LICENSE)

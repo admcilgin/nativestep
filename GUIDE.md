@@ -2,6 +2,18 @@
 
 From a clean Mac to the first checkpoint of a native iOS and Android app, either migrated from Flutter (§3) or new (§4), and the daily loop after that (§5–§7). Claude Code does the work with the nativestep skills; you make the decisions they hand you.
 
+**The short version**
+
+| # | Do | Where | Section |
+|---|---|---|---|
+| 1 | Install Xcode, XcodeGen, Android Studio, Bun and Claude Code; boot a simulator and an emulator | your Mac | §1 |
+| 2 | `curl -fsSL https://admcilgin.github.io/nativestep/install.sh \| bash`, then `nativestep doctor` | a terminal | §2 |
+| 3 | `/nativestep:step-adopt` for a Flutter app, or `/nativestep:step-start` for a new one | a new Claude Code session | §3, §4 |
+| 4 | `/nativestep:step-plan`, then `/nativestep:step-feature`; approve what they hand you | the same session | §3–§5 |
+| 5 | `nativestep status` to see what is done and what is next, `nativestep report` to review it | the project | §5, §7 |
+
+Something failed? The fixes are at the end of §7.
+
 ## 1. The machine
 
 A Mac: Xcode builds the iOS app, and a Flutter app being migrated runs on the iOS simulator.
@@ -15,7 +27,7 @@ A Mac: Xcode builds the iOS app, and a Flutter app being migrated runs on the iO
 | Bun 1.4.4 or later | `nativestep test` runs the tests with `bun test` | `bun --version` |
 | Claude Code | runs the skills | `claude --version` |
 
-Gradle needs `JAVA_HOME`. Android Studio's bundled JDK works:
+Gradle needs a JDK. `nativestep` uses Android Studio's bundled one when `JAVA_HOME` is not set, so its own commands need nothing more. Set `JAVA_HOME` to use another JDK (17 or later), or to run `android/gradlew` yourself:
 
 ```bash
 export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
@@ -29,6 +41,12 @@ xcrun simctl boot "<device name from xcrun simctl list devices available>"
 
 ```bash
 emulator -avd <avd-name> &
+```
+
+A phone plugged in over adb is not an emulator, and with two devices adb refuses to choose. `nativestep doctor` warns about both; pick the emulator for the shell you work in:
+
+```bash
+export ANDROID_SERIAL=emulator-5554
 ```
 
 ## 2. Install
@@ -62,7 +80,7 @@ Then check the machine:
 nativestep doctor
 ```
 
-Every line should say `ok`; a `fail` names the fix. `warn` lines (no booted simulator, no running emulator) matter only for device runs. `nativestep --version` names the installed release, and `nativestep` with no arguments prints every command.
+Every line should say `ok`; a `fail` names the fix. `warn` lines (no booted simulator, no running emulator, a phone instead of an emulator) matter only for device runs. `nativestep --version` names the installed release, and `nativestep` with no arguments prints every command.
 
 ## 3. Start: migrate a Flutter app
 
@@ -114,6 +132,8 @@ auth  1/2 checkpoints
 
 `✓` pass, `-` skipped, `…` pending (an approval you owe, a review that could not run), `✗` fail. `nativestep status` lists done checkpoints with a pending or failed gate under `attention`, and names the next checkpoint to work on.
 
+To review a feature, open the page `nativestep report` writes: every step with its gates, a link to its evidence, the screenshots G3 compared (one state per row, the targets side by side), and the decisions so far.
+
 ## 6. Finish a migration
 
 When every checkpoint is done, retire the Flutter reference:
@@ -132,7 +152,9 @@ It lists what it will change: the two marked lines leave the Flutter repo, the `
 | Change a feature | the new behavior, added to its doc as new acceptance criteria | `step-plan` adds checkpoints; `done` ones are never edited |
 | Fix a bug | the bug, with the steps to reproduce it | `step-fix`: a red test first, then the fix on both platforms |
 | See where things stand | — | `nativestep status`, `nativestep status --features` |
-| See what was done | — | `nativestep report`: one HTML page with the features, their steps and gates, and the decisions |
+| See what was done | — | `nativestep report`: one HTML page with the features, their steps and gates, the screenshots and the decisions |
+
+A new Claude Code session finds its way from the project's `CLAUDE.md`: it says to run `nativestep status` first, which skill fits which request, and where each file lives.
 
 ```bash
 nativestep status
@@ -146,7 +168,7 @@ nativestep test --target ios,android --device
 nativestep session start --target ios --device
 ```
 
-`nativestep ls` then shows the focused screen's state and actions, and `nativestep do <action>` runs one: the same view the tests have. `nativestep shot <test-file> --target ios,android` (with `flutter` during a migration) takes the screenshots G3 compares.
+`nativestep test` builds its targets at the same time and then runs them one after the other; the last lines give each target's result with its build and test time. `nativestep ls` then shows the focused screen's state and actions, and `nativestep do <action>` runs one: the same view the tests have. `nativestep shot <test-file> --target ios,android` (with `flutter` during a migration) takes the screenshots G3 compares.
 
 ### One app per port
 
@@ -169,3 +191,17 @@ nativestep kits update --dry-run
 ```
 
 It lists the files it would add, update or remove. Run it without `--dry-run` to apply, then `nativestep test --target ios,android`. Local edits under `kits/` are overwritten: a kit fix belongs in the nativestep repo.
+
+### When a run fails
+
+| You see | Cause | Fix |
+|---|---|---|
+| `nativestep doctor` prints a `fail` | A tool is missing or too old | The line names the fix; run `doctor` again afterwards |
+| `<target>: FAIL (not started: build failed)` | The target's `build` or `device.build` command in `nativestep.json` failed; its output is printed above | Fix the compile error, or run the printed command yourself to see it alone |
+| `another nativestep app … holds`, or `nothing answers hello` | Another project's debug app still has the port | Quit it ("One app per port" above) |
+| `fixture_missing`, with a service, method and arguments | A service was called and no fixture entry matches | Add the entry to a fixture file of the test (PROTOCOL.md §7) |
+| `network_blocked`, with a URL | Core reached the network in a session; a real service was built where a fixture one belongs | Pass the fixture service in the host (ARCHITECTURE.md R4, R19) |
+| A test times out and prints the last node and path | The screen never reached the expected state | `nativestep session start --target <t>`, then `nativestep ls` and `nativestep do` to walk the same steps |
+| `missing …/kits/test-sdk` | The project's `kits/` is gone, or a copied example's link points nowhere | `nativestep kits update`, or copy with `cp -RL` |
+| adb: `more than one device/emulator` | A phone and an emulator are both connected | `export ANDROID_SERIAL=emulator-5554` |
+| Shots of an iPad-like layout on iOS | A wide simulator is booted | Boot a phone-sized iPhone simulator (§1) |

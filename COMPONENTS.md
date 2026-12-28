@@ -2,6 +2,18 @@
 
 This document describes the parts of the toolkit, where they live and how they talk to each other. The rules are in ARCHITECTURE.md and the wire format is in PROTOCOL.md; neither is repeated here.
 
+**Find it fast**
+
+| You want | Go to |
+|---|---|
+| What a `nativestep` command does, its flags and exit codes | §1 |
+| How to write a behavior test | §2 |
+| What the iOS, Android or Flutter kit gives you | §3, §4, §5 |
+| What a new project contains, and the conformance tests | §6 |
+| Which skill does what | §7 |
+| What a project file is for, and the fields of `nativestep.json` and `inventory.json` | §8 |
+| What passes a gate, and when it runs | §9 |
+
 ```
 skills ───calls──────► nativestep CLI ──reads/writes──► nativestep.json, spec/
                           │
@@ -38,23 +50,24 @@ It ships as one archive per platform (`darwin-arm64`, `darwin-x64`, `linux-x64`,
 | Command | What it does |
 |---|---|
 | `nativestep --version` | Prints the CLI's version (`cli/package.json`, which the release tag must match) and the kits version it copies. |
-| `nativestep doctor [--json]` | Checks the machine and, inside a project, the project: Bun's version, Xcode and a booted simulator, XcodeGen, `JAVA_HOME`, adb and a running emulator, Flutter (only without a project or with a reference target), and whether the project's kits match this nativestep's. One line per check, `ok`, `warn` or `fail`; exits 1 on a `fail`. |
+| `nativestep doctor [--json]` | Checks the machine and, inside a project, the project: Bun's version, Xcode and a booted simulator, XcodeGen, a JDK (`JAVA_HOME`, or Android Studio's, see below), adb and a running emulator (a phone on adb does not count, and with several devices it asks for `ANDROID_SERIAL`), Flutter (only without a project or with a reference target), and whether the project's kits match this nativestep's. One line per check, `ok`, `warn` or `fail`; exits 1 on a `fail`. |
 | `nativestep init <dir> --app <Name> --ios-bundle-id <id> --android-package <package> [--reference <flutter-path>] [--force]` | Sets up the native repo from the templates, copies the kits into `kits/`, writes `nativestep.json`. `--reference` adds the Flutter app as the `flutter` target. A non-empty directory needs `--force`, which writes over the template's files and deletes nothing. An Android package with a Java or Kotlin keyword as a segment (`com.app.native`) is refused: Gradle rejects it as a namespace. |
 | `nativestep kits update [--dry-run]` | Makes the project's `kits/` equal to this repo's kits: adds, updates and removes files (build output such as `.build/` is left alone), prints one line per file, and sets the `kits` field to `kits/VERSION`. Local edits in `kits/` are overwritten; a fix belongs in this repo. `--dry-run` only prints. A `kits/` that is a symlink is refused: it has no copy to update. |
 | `nativestep scan [<flutter-path>] [--json]` | Writes the raw facts that look the same in every Flutter project to the `raw` section of `spec/inventory.json`: packages from `pubspec.lock`, the number of Dart files under `lib/`, the asset and font files in `pubspec.yaml`, and the native code and platform channels under `ios/` and `android/` (generated and vendored code such as `Pods/` and `GeneratedPluginRegistrant` is skipped). The import graph of `lib/` goes to `.nativestep/scan/imports.json`. Without a path it reads `targets.flutter.path`. It never writes to the Flutter project. |
 | `nativestep session start --target <t> [--device] [--fixtures a,b] [--route <url>]` · `nativestep session stop [--target <t>]` | Starts a background session on the target, headless or (with `--device`) on the simulator or emulator; `ls` and `do` use this session. On a running session it sends a new `start`. |
 | `nativestep ls [--target <t>]` | The focused node: name, state, actions |
 | `nativestep do <action> [json] [--target <t>] [--no-wait]` | Runs an action and waits until `busy` is `false`; `--no-wait` returns the state right after the action |
-| `nativestep test [filter] [--target a,b] [--device]` | Runs `bun test` under `spec/` for each target. A run without a filter writes its results to `.nativestep/results/<target>.xml` (`<target>-device.xml` with `--device`), which `status` shows |
+| `nativestep test [filter] [--target a,b] [--device]` | Runs `bun test` under `spec/` for each target. The targets' build commands run at the same time; setup and the tests run one target after the other, since on a simulator only the app in front listens (PROTOCOL.md §1). The last lines give each target's result with its build and test time, or which step kept it from starting. A run without a filter writes its results to `.nativestep/results/<target>.xml` (`<target>-device.xml` with `--device`), which `status` shows |
 | `nativestep lint [--json]` | Checks the rules tagged *lint* in ARCHITECTURE.md (R1, R5, R6, R10, R12, R17, R20) and prints one line per violation: rule, file and line, message |
 | `nativestep shot <test-file> [--name <test>] --target a,b [--out <dir>] [--no-wait]` | Replays the test on device targets and takes a screenshot at the test's final state |
 | `nativestep status [--screens \| --features] [--json]` | Progress from `inventory.json`, the evidence and the latest test results in `.nativestep/results/`. A feature counts as done when all its checkpoints are done. It names the next checkpoint (the one in progress, else the first planned one whose feature's dependencies are done; before either, `<feature> close` for a done feature that has a doc and a checkpoint without evidence, §9) and, under `attention`, done checkpoints whose evidence has a gate that is not `pass` or `skipped` (§9). `--features` shows each checkpoint's gates: `✓` pass, `-` skipped, `…` pending, `✗` fail, `?` no `Result:` line. For a feature with a doc it also counts the acceptance criteria that a behavior test names (`criteria 5/7 tested (no test: AC4 AC6)`; `0/0` when the doc has no `- AC<n>:` line it can read): a test names a criterion at the start of its title (`AC3: …`, or `foundation AC2: …` from another feature's folder), and a criterion whose line says where else it is checked, `(unit test)`, `(real-service test)` or `(on device)`, is not counted. The summary's `criteria` line names the untested criteria of done features. |
-| `nativestep report [--out <file>]` | Writes one HTML page (`.nativestep/report.html` by default) and prints its path: the counts `status` shows, every feature with its steps (checkpoints), their gates and closing commits, the decisions in `spec/memory.md` and the `Decision:` lines of the feature docs, and the screens. It reads files and `git log` only, runs no build or test, and no gate depends on it. |
+| `nativestep report [--out <file>]` | Writes one HTML page (`.nativestep/report.html` by default) and prints its path: the counts `status` shows and a progress bar, every feature with its steps (checkpoints), their gates, a link to each step's evidence and its closing commit, the shots in the evidence folders (one state per row, the targets side by side), the decisions in `spec/memory.md` and the `Decision:` lines of the feature docs, and the screens. Links and images are relative to the page, so it opens from the project as it is. It reads files and `git log` only, runs no build or test, and no gate depends on it. |
 | `nativestep migrate finish [--dry-run] [--force]` | Ends a migration (§5): removes the two marked binding lines from the Flutter repo, the reference target from `nativestep.json` and `spec/adapters/flutter/`, moves `spec/profile.md` to `spec/archive/`, and notes the date in `spec/memory.md`. Refuses while a checkpoint is not done, unless `--force`. `--dry-run` only prints. |
 
 Shared behavior:
 
-- Output is plain text for people by default; `--json` gives JSON for machines. No TUI, colors or spinners.
+- Output is plain text for people by default; `--json` gives JSON for machines. No TUI, colors or spinners. `nativestep` alone prints every command, grouped by what it is for.
+- Gradle and the Android host need a JDK. When `JAVA_HOME` is not set, the CLI sets it to Android Studio's bundled JDK, if it finds one, for every command it runs; a `JAVA_HOME` that is set is never changed.
 - Exit codes: `0` success, `1` a test, lint rule or gate failed, `2` usage or configuration error.
 - `lint` reads source text with comments blanked out; it does not parse Swift or Kotlin. That is enough for names, imports, calls and folders; a rule that needs types will need a parser.
 - `.nativestep/` is the runtime directory (session sockets, results, screenshots, scan output) and stays out of git.
@@ -148,6 +161,7 @@ The compilable projects that `nativestep init` sets up. The template decides the
 | `templates/spec` | `package.json`, `tests/_sample/`, `fixtures/_sample/`, empty `inventory.json` and `memory.md`. `nativestep test` links `@nativestep/test` to `kits/test-sdk`. |
 | `templates/.github/workflows/parity.yml` | `nativestep lint` and `nativestep test --target ios,android` on every PR |
 | `templates/nativestep.json`, `templates/.gitignore` | The `ios` and `android` targets (§8) |
+| `templates/CLAUDE.md` | The project's map for an agent: `nativestep status` first, which skill fits which request, where each file lives, the rules that are easy to break. It holds nothing about one project; that goes into the files of §8 |
 
 The templates map one to one onto the project root. The placeholders are `__APP_NAME__`, `__IOS_BUNDLE_ID__` and `__ANDROID_PACKAGE__`. They are filled by plain text replacement in file names and in text files; in paths, `__ANDROID_PACKAGE__` becomes directories (`com/basket/app`). The `Sample` and `About` screens are the conformance screens; a migrated app keeps them until the migration ends. Every conformance session sends the flag `conformance: true` (`fixtures/_sample/conformance.json`, through `tests/_sample/conformance.ts`). At `init` the app's shell is the Sample tree, so the flag changes nothing. The template keeps that tree in `Sample/SampleCore`, and `AppCore` only wraps it; the host's `hostRoot` builds `SampleCore` for sessions with the flag. When the app gets its own shell (its `foundation` feature), `AppCore`'s body is replaced and `SampleCore` stays. The conformance tests then run headless only; the debug app draws the app's own shell.
 
@@ -201,6 +215,7 @@ Every piece of project-specific knowledge is in these files. The number of docum
 | File | What | Written by | Lifetime |
 |---|---|---|---|
 | `nativestep.json` | Targets and app identity | `nativestep init`, engineer | Permanent |
+| `CLAUDE.md` | Where an agent starts in this project (§6) | `nativestep init` | Permanent |
 | `spec/inventory.json` | Raw scan summary, screens, features, checkpoints and their status | `nativestep scan`, `step-plan`, `step-feature` | Permanent |
 | `spec/profile.md` | How the source code works; mappings and decisions specific to this project | `step-adopt`; the engineer approves | Moved to `spec/archive/` by `nativestep migrate finish` |
 | `docs/features/<feature>.md` | The reference without a Flutter app: screens and their states, service calls with error codes, numbered acceptance criteria (`skills/step-start/references/feature-doc.md`) | `step-start`, then the engineer or product; the engineer approves (`Status: approved <date>`) | Permanent |
