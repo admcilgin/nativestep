@@ -51,7 +51,7 @@ It ships as one archive per platform (`darwin-arm64`, `darwin-x64`, `linux-x64`,
 |---|---|
 | `nativestep --version` | Prints the CLI's version (`cli/package.json`, which the release tag must match) and the kits version it copies. |
 | `nativestep doctor [--json]` | Checks the machine and, inside a project, the project: Bun's version, Xcode and a booted simulator, XcodeGen, a JDK (`JAVA_HOME`, or Android Studio's, see below), adb and a running emulator (a phone on adb does not count, and with several devices it asks for `ANDROID_SERIAL`), Flutter (only without a project or with a reference target), and whether the project's kits match this nativestep's. One line per check, `ok`, `warn` or `fail`; exits 1 on a `fail`. |
-| `nativestep init <dir> --app <Name> --ios-bundle-id <id> --android-package <package> [--reference <flutter-path>] [--force]` | Sets up the native repo from the templates, copies the kits into `kits/`, writes `nativestep.json`. `--reference` adds the Flutter app as the `flutter` target. A non-empty directory needs `--force`, which writes over the template's files and deletes nothing. An Android package with a Java or Kotlin keyword as a segment (`com.app.native`) is refused: Gradle rejects it as a namespace. |
+| `nativestep init <dir> --app <Name> --ios-bundle-id <id> --android-package <package> [--design shared|native] [--reference <flutter-path>] [--force]` | Sets up the native repo from the templates, copies the kits into `kits/`, writes `nativestep.json`. `--reference` adds the Flutter app as the `flutter` target. `--design` writes how the screens are drawn: `shared` (the default), one design system on both platforms, or `native`, each platform's own look (ARCHITECTURE.md §10). A non-empty directory needs `--force`, which writes over the template's files and deletes nothing. An Android package with a Java or Kotlin keyword as a segment (`com.app.native`) is refused: Gradle rejects it as a namespace. |
 | `nativestep kits update [--dry-run]` | Makes the project's `kits/` equal to this repo's kits: adds, updates and removes files (build output such as `.build/` is left alone), prints one line per file, and sets the `kits` field to `kits/VERSION`. Local edits in `kits/` are overwritten; a fix belongs in this repo. `--dry-run` only prints. A `kits/` that is a symlink is refused: it has no copy to update. |
 | `nativestep scan [<flutter-path>] [--json]` | Writes the raw facts that look the same in every Flutter project to the `raw` section of `spec/inventory.json`: packages from `pubspec.lock`, the number of Dart files under `lib/`, the asset and font files in `pubspec.yaml`, and the native code and platform channels under `ios/` and `android/` (generated and vendored code such as `Pods/` and `GeneratedPluginRegistrant` is skipped). The import graph of `lib/` goes to `.nativestep/scan/imports.json`. Without a path it reads `targets.flutter.path`. It never writes to the Flutter project. |
 | `nativestep session start --target <t> [--device] [--fixtures a,b] [--route <url>]` · `nativestep session stop [--target <t>]` | Starts a background session on the target, headless or (with `--device`) on the simulator or emulator; `ls` and `do` use this session. On a running session it sends a new `start`. |
@@ -195,8 +195,8 @@ Writing rules:
 
 | Skill | Phase | Input | Output | Commands used |
 |---|---|---|---|---|
-| `step-start` | new app | The engineer's idea, designs, API spec | `nativestep.json`, `docs/features/`, `screens` in `spec/inventory.json`, native skeleton | `nativestep init`, `nativestep lint`, `nativestep test`, `nativestep status` |
-| `step-adopt` | migration | Flutter repo | `nativestep.json`, `spec/profile.md`, `spec/inventory.json`, native skeleton | `nativestep init`, `nativestep scan`, `nativestep lint`, `nativestep test` |
+| `step-start` | new app | The engineer's idea, designs, API spec | `nativestep.json`, `docs/features/`, `screens` in `spec/inventory.json`, native skeleton, `docs/design/system.md` in `shared` design | `nativestep init`, `nativestep lint`, `nativestep test`, `nativestep status` |
+| `step-adopt` | migration | Flutter repo | `nativestep.json`, `spec/profile.md`, `spec/inventory.json`, native skeleton, `docs/design/system.md` in `shared` design | `nativestep init`, `nativestep scan`, `nativestep lint`, `nativestep test` |
 | `step-reference` | migration | `profile.md` | `spec/adapters/flutter/nativestep_binding/`, two changes in the Flutter repo | `nativestep ls`, `nativestep do` (flutter) |
 | `step-plan` | always | Reference: Flutter code, or `docs/features/` and `docs/design/` | Features, order and checkpoints in `inventory.json` | `nativestep status` |
 | `step-feature` | always | One feature | A commit per checkpoint, and `spec/evidence/` | All; runs the gates |
@@ -214,12 +214,13 @@ Every piece of project-specific knowledge is in these files. The number of docum
 
 | File | What | Written by | Lifetime |
 |---|---|---|---|
-| `nativestep.json` | Targets and app identity | `nativestep init`, engineer | Permanent |
+| `nativestep.json` | Targets, app identity and the design mode | `nativestep init`, engineer | Permanent |
 | `CLAUDE.md` | Where an agent starts in this project (§6) | `nativestep init` | Permanent |
 | `spec/inventory.json` | Raw scan summary, screens, features, checkpoints and their status | `nativestep scan`, `step-plan`, `step-feature` | Permanent |
 | `spec/profile.md` | How the source code works; mappings and decisions specific to this project | `step-adopt`; the engineer approves | Moved to `spec/archive/` by `nativestep migrate finish` |
 | `docs/features/<feature>.md` | The reference without a Flutter app: screens and their states, service calls with error codes, numbered acceptance criteria (`skills/step-start/references/feature-doc.md`) | `step-start`, then the engineer or product; the engineer approves (`Status: approved <date>`) | Permanent |
 | `docs/design/<feature>/<stem>.png` | Design exports, named after the shot of the test that ends in that state (§1 `shot`) | Designer | Permanent |
+| `docs/design/system.md` | In `shared` design, the design system: named tokens and components that both platforms implement (ARCHITECTURE.md §10) | `step-adopt` from the Flutter theme and shared widgets, or `step-start`; the engineer approves | Permanent |
 | `spec/memory.md` | Engineer feedback and project decisions | `step-feature`, `step-plan` | Permanent |
 | `spec/tests/`, `spec/fixtures/` | The behavior contract | `step-test` | Permanent |
 | `spec/evidence/<feature>-<cp>/`, or `spec/evidence/<feature>-<cp>-<cp>…/` without a reference | UI reviews, test results, reviewer verdicts; one `## G<n> · <name>` section per gate with a `Result:` line (§9). During a migration each checkpoint has its own folder; without a reference a feature's close writes one, named after the checkpoints it covers (`catalog-cp1-cp2-cp3`) | `step-feature` | Permanent |
@@ -232,6 +233,7 @@ Every piece of project-specific knowledge is in these files. The number of docum
 {
   "protocol": 1,
   "kits": "0.2.2",
+  "design": "shared",
   "app": { "name": "Basket", "iosBundleId": "com.basket.app", "androidPackage": "com.basket.app" },
   "paths": { "tests": "spec/tests", "fixtures": "spec/fixtures" },
   "targets": {
@@ -271,6 +273,7 @@ Every piece of project-specific knowledge is in these files. The number of docum
 
 | Field | Meaning |
 |---|---|
+| `design` | `shared` or `native`: how the screens are drawn (ARCHITECTURE.md §10). `init` writes `shared` unless it is given `--design native`. A file without the field means `native`, which is how projects were built before the field existed. The skills read it; no command does. |
 | `role` | `reference` makes the target the source of behavior (G0). The target is removed when the migration is done. |
 | `path` | The reference Flutter project, relative to `nativestep.json`; `nativestep scan` reads it. `init --reference` writes it. |
 | `build` | Build command that runs once before the tests |
@@ -316,7 +319,7 @@ Gates run in order. When a gate fails, the agent fixes the problem and runs the 
 | G0 Reference | New tests run on the Flutter target | All pass. For `read-only` screens, the engineer approves the tests as the spec. | Every acceptance criterion of the checkpoint has a test that names it: `nativestep status --features` lists none of them under `no test`. The engineer's approval of the tests against the doc is part of G5 |
 | G1 Behavior | `nativestep test --target ios,android` | All pass | Same |
 | G2 Lint | `nativestep lint` | 0 violations | Same |
-| G3 UI review | `nativestep shot` and `step-ui-review` | No blocking differences. On `INVALID`, the screenshots are taken again. | Compared with `docs/design/`; without a design, iOS with Android and both with the doc |
+| G3 UI review | `nativestep shot` and `step-ui-review` | No blocking differences. On `INVALID`, the screenshots are taken again. In `shared` design the two native shots must also match each other and `docs/design/system.md`. | Compared with `docs/design/`; without a design, iOS with Android and both with the doc |
 | G4 Architecture review | Two isolated `step-arch-review` runs | Both approve. After a fix, G1 runs again, and G3 too if the change is visible. | One run over the feature's diff at its close approves; a checkpoint that adds a real service has two runs, and both approve |
 | G5 Engineer | The code and the running app | Approval. Feedback is written to `memory.md`. | The same, once per feature, with the tests against the feature doc; `nativestep report` is the page to review from |
 

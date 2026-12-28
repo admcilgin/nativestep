@@ -57,6 +57,7 @@ Only now write what the user sees. Mobile is not covered by G1, so keep it thin.
 
 - **Real services** (R4): the HTTP or platform implementation of each service protocol, in the app's feature folder. Error mapping to the codes in the profile's service table, or the feature doc's.
 - **Views** read the ViewModel's state and send its actions, nothing else (R9). Texts and formatting come from the reference. The Android template has no icon library: draw the few icons a screen needs as an `ImageVector` from the icon's path rather than adding `material-icons` for them.
+- **Look** follows `design` in `nativestep.json` (ARCHITECTURE.md §10). `shared`: the view draws only with `Shared/Design` (R21), under the names in `docs/design/system.md`; a token or component it lacks is added to the document and to both platforms, not written in place. `native`, or no `design`: the platform's own controls and semantic styles, sharing only the colors that carry meaning.
 - **Root** draws the navigators' state (R14) and keeps no navigation state of its own.
 - Build the app in debug. With a reference, build release at every checkpoint too; without one, release is built at the feature's close (step-feature §8). Release must not contain the protocol server (R20); lint checks this.
 - Without a reference, build each view to `docs/design/<feature>/` now: no visual checkpoint comes back to it, and G3 sees it at the feature's close.

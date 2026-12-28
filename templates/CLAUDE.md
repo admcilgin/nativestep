@@ -25,8 +25,9 @@ It names the next checkpoint and the gates that need attention. `nativestep stat
 
 | Path | What | Who writes it |
 |---|---|---|
-| `nativestep.json` | Targets: how each one is built, launched and reached | `nativestep init`, the engineer |
+| `nativestep.json` | Targets: how each one is built, launched and reached; `design`: one design system for both platforms (`shared`) or each platform's own look (`native`) | `nativestep init`, the engineer |
 | `docs/features/<feature>.md` | The reference: screens, service calls, acceptance criteria (`- AC<n>: …`) | the engineer approves |
+| `docs/design/system.md` | With `design: shared`, the design system: named tokens and components | the engineer approves |
 | `spec/inventory.json` | Screens, features, checkpoints and their status | `step-plan`, `step-feature` |
 | `spec/tests/`, `spec/fixtures/` | The behavior contract, one file for both platforms | `step-test` |
 | `spec/evidence/` | Each gate's `Result:` line, shots and review verdicts | `step-feature` |
@@ -52,6 +53,7 @@ Both must pass, on all tests and not only the feature's. A gate you could not ru
 - **Tests come first.** A checkpoint's tests exist, and name its acceptance criteria (`AC3: …`), before its native code.
 - **Both platforms, same names.** Node, action, service, method and parameter names are identical on iOS and Android (R5, R12). A change on one side is half a change.
 - **Core knows no platform.** No UIKit, SwiftUI, `android.*` or `androidx.*` in Core (R1); time, randomness and ids come from the `Clock` and `IdGenerator` services (R6).
+- **With `design: shared`, a view draws only with `Shared/Design`** (R21). A color, size or component the system lacks goes into `docs/design/system.md` and both platforms first.
 - **A `done` checkpoint is never edited.** New behavior is a new acceptance criterion and a new checkpoint.
 - **One commit per checkpoint**, named `<feature> <cp>: <what the user can do>`.
 - **Drive the app over the protocol**, not by tapping: `nativestep session start --target ios`, then `nativestep ls` and `nativestep do <action>`.

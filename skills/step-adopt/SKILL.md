@@ -32,11 +32,12 @@ The identity is the engineer's decision. Propose it, do not pick it:
 - **App name**: a type name (PascalCase). Look at the Flutter app's display name.
 - **iOS bundle id** and **Android package**: read the ids the store apps ship with today (the iOS target's `PRODUCT_BUNDLE_IDENTIFIER`, Android's `applicationId`). A native app that replaces a published one usually keeps them; one that ships beside it needs new ones. Ask which. During the migration the reference app and the native iOS app are installed on the same simulator, so their bundle ids must differ; a native app that will take over the store id gets a temporary one until release. Write the choice to the profile as a `Decision:`.
 - **Location**: a sibling directory or a folder in the same repository. Ask.
+- **Design**: `shared`, the default, carries the Flutter app's design system to both platforms, so a screen looks the same on iOS and Android. `native` (`--design native`) lets each platform draw with its own bars, controls and fonts ([ARCHITECTURE.md](../../ARCHITECTURE.md) §10). Say what each means for this app and ask. Write the choice to the profile as a `Decision:`.
 
 Then:
 
 ```bash
-nativestep init <dir> --app <Name> --ios-bundle-id <id> --android-package <package> --reference <flutter-path>
+nativestep init <dir> --app <Name> --ios-bundle-id <id> --android-package <package> --reference <flutter-path> [--design native]
 cd <dir>
 nativestep lint
 nativestep test _sample --target ios,android
@@ -64,6 +65,8 @@ How to read an unknown codebase:
 - For navigation, find where routes are declared and every place that navigates. Dialogs, sheets and nested navigators count; they become modals and stacks in the target tree.
 - Libraries add behavior the app code never states: retries, caching, deduplication, auto-dispose, debouncing, error wrapping. Read the library's documentation for the version in `pubspec.lock` and list what applies. Each one is a decision: the native app reproduces it, or the migration drops it.
 
+In `shared` design, also write `docs/design/system.md` from the profile's design system answers (ARCHITECTURE.md §10): every token with its value for each appearance, and every shared widget as a component with its variants and states, each with its source file. Take the values from the code, not from a screenshot. Give each a name that belongs to neither platform (`primary`, `PrimaryButton`); both native apps use it. A value a screen writes in place is not a token: list it under the profile's open questions with the token it is closest to, for the engineer to fold in or keep.
+
 ## 5. List the screens
 
 Write `screens` in `spec/inventory.json`, one entry per screen the user can reach (COMPONENTS.md §8):
@@ -81,4 +84,4 @@ Check the file with `nativestep status --screens`.
 
 ## 6. Hand over
 
-Ask the engineer to review `spec/profile.md`, the `Decision:` lines first. The profile is approved when the engineer says so; record the approval date at its top. step-reference and step-plan read it; a wrong mapping here costs a rewrite of every test that uses it.
+Ask the engineer to review `spec/profile.md`, the `Decision:` lines first, and in `shared` design `docs/design/system.md` with it. The profile is approved when the engineer says so; record the approval date at its top. step-reference and step-plan read it; a wrong mapping here costs a rewrite of every test that uses it.

@@ -35,6 +35,7 @@ The compiled form of this document is the `Sample` screen in the templates (`tem
 | R18 | Features do not construct each other's ViewModels | review | 6 |
 | R19 | There is no network in a behavior session | test | 7 |
 | R20 | The protocol server does not ship in release builds | lint | 7 |
+| R21 | In `shared` design, a view draws only with the design system | review | 10 |
 
 `nativestep lint` checks R1, R5, R6, R10, R12, R17 and R20. A rule number is never reused or renumbered.
 
@@ -299,7 +300,7 @@ On iOS, the code that starts the server is inside `#if DEBUG`. On Android, the s
 
 - **Behavior tests** (most tests): run over the protocol, one file for both platforms. Business rules, validation, navigation, error states and user flows are tested here.
 - **Unit tests** (few): pure helpers such as formatters, parsers and pagination. Written with each platform's own test tooling.
-- **Visual checks**: `nativestep shot` and the UI review gate. No pixel comparison.
+- **Visual checks**: `nativestep shot` and the UI review gate. No pixel comparison, in either design mode (§10): the review reads the shots.
 - **Real service tests** (thin): fixtures sit at the service boundary, so real implementations such as network and Keychain do not run in behavior tests. They are exercised in Mobile with their own small integration tests.
 
 ## 9. Platform defaults
@@ -318,3 +319,27 @@ On iOS, the code that starts the server is inside `#if DEBUG`. On Android, the s
 The exact tool versions of a new project (Android Gradle plugin, Kotlin, Compose BOM, Gradle) are in `templates/android/gradle/libs.versions.toml` and the Gradle wrapper; they are raised only together with a build of the template (AGENTS.md).
 
 A project decision that departs from these defaults is written to that project's `spec/memory.md`.
+
+## 10. Design
+
+`design` in `nativestep.json` says how the screens are drawn. It is chosen once, when the project is created (`nativestep init --design`).
+
+| `design` | The same screen on iOS and Android | What the reference decides |
+|---|---|---|
+| `shared`, which `init` writes | Looks the same: one design system, with the same colors, type styles, spacing, shapes and components | Everything the app draws |
+| `native`, and a project with no `design` | Follows each platform: its own bars, controls, fonts and spacing | Content, formatting, states, hierarchy and the colors that carry meaning |
+
+In `shared`:
+
+- **`docs/design/system.md` is the design system.** It lists the tokens (colors for each appearance, type styles, spacing, radii, elevation, the fonts and the icon set) and the components (each with its variants and states), every one with a name. In a migration step-adopt writes it from the Flutter app's theme and shared widgets, with the source file of each entry; in a new app step-start writes it from the designs, or proposes one.
+- **Both platforms implement it under the same names**, in `ios/App/Shared/Design/` and `android/app/…/shared/design/`: each token and component of the document is one declaration on each platform. `foundation` builds them first (step-plan).
+- **A component is built from the tokens**, not from a platform control's default look: a `ButtonStyle` on iOS, a composable over the foundation layer or a fully themed Material component on Android. Navigation and tab bars are components too: styled through the platform's bar where it can show the design, replaced by a design-system bar where it cannot. Navigation stays state in Core either way (R14).
+- **The system's own surfaces stay the platform's**: the status bar, safe areas and the home indicator, the keyboard, system dialogs and pickers, the back gesture and scrolling. So does the font when `system.md` names none; a design that needs the same letters on both platforms ships its font files in both apps.
+- **The same means the same design values, not the same pixels.** Text rasterization and screen sizes differ between the platforms, and G3 reads the shots rather than diffing them (§8).
+
+**R21 · In `shared` design, a view draws only with the design system.** *review*
+Colors, type styles, spacing, radii and components come from `Shared/Design`. A literal color, font size or padding in a feature's view is a finding, and so is a platform control left with its default look where the system has a component. A value the system lacks goes into `docs/design/system.md` and both platforms first, then into the view. The template's `Sample` screen is the conformance fixture, not an app screen, and is outside this rule.
+
+`native` has no rule of its own: each platform's views use its system components and semantic styles (`.font(.title)`, `MaterialTheme.typography`), and share only the colors that carry meaning.
+
+Changing `design` in an existing project is not a switch. It is planned work (step-plan) that rebuilds the views.

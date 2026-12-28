@@ -17,7 +17,7 @@ const KEYWORDS = new Set(
     "synchronized this throw throws transient try void volatile while true false null as fun in is object typealias typeof val var when").split(" "),
 );
 const USAGE =
-  "usage: nativestep init <dir> --app <Name> --ios-bundle-id <id> --android-package <package> [--reference <flutter-path>] [--force]";
+  "usage: nativestep init <dir> --app <Name> --ios-bundle-id <id> --android-package <package> [--design shared|native] [--reference <flutter-path>] [--force]";
 
 export function init(args: Args): number {
   const [dirArg] = args.positional;
@@ -33,6 +33,9 @@ export function init(args: Args): number {
   }
   const keyword = androidPackage.split(".").find((part) => KEYWORDS.has(part));
   if (keyword) throw new UsageError(`--android-package cannot contain "${keyword}": it is a Java or Kotlin keyword`);
+  // ARCHITECTURE.md §10: one design system on both platforms unless the engineer asks for each platform's own look.
+  const design = flag(args, "design") ?? "shared";
+  if (design !== "shared" && design !== "native") throw new UsageError(`--design must be shared or native, got ${design}`);
   const reference = flag(args, "reference");
   if (reference && !existsSync(reference)) throw new UsageError(`--reference not found: ${reference}`);
 
@@ -54,7 +57,7 @@ export function init(args: Args): number {
   copyTree(join(REPO, "templates"), dir, fill);
   refuseSymlink(join(dir, "kits"));
   for (const kit of KITS) copyTree(join(REPO, "kits", kit), join(dir, "kits", kit));
-  setKitsVersion(dir);
+  setKitsVersion(dir, design);
   if (reference) addReference(dir, resolve(reference));
 
   console.log(`created ${app} in ${dir}`);
@@ -89,11 +92,12 @@ export function refuseSymlink(path: string) {
   if (existsSync(path) && lstatSync(path).isSymbolicLink()) throw new UsageError(`${path} is a symlink; remove it first`);
 }
 
-/** Records the copied kits' version (`kits/VERSION`), which `nativestep kits update` moves forward. */
-function setKitsVersion(dir: string) {
+/** Records the copied kits' version (`kits/VERSION`), which `nativestep kits update` moves forward, and the design mode. */
+function setKitsVersion(dir: string, design: string) {
   const file = join(dir, "nativestep.json");
   const config = JSON.parse(readFileSync(file, "utf8"));
   config.kits = readFileSync(join(REPO, "kits/VERSION"), "utf8").trim();
+  config.design = design;
   writeFileSync(file, JSON.stringify(config, null, 2) + "\n");
 }
 

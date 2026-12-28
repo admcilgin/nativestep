@@ -14,7 +14,7 @@ A feature is a folder on both platforms (ARCHITECTURE.md R17) and the unit paral
 - Group screens by what they are about, not by how the source is organized. The source's folders are evidence, not the answer: a source folder per layer (all screens in one place, all repositories in another) says nothing about features.
 - Two screens belong together when they share state, a service, or a flow the user goes through without leaving. A screen used by several flows belongs to the feature that owns its data.
 - Feature names are lowercase words (`catalog`, `checkout`); the iOS folder is the same name capitalized.
-- Put the app shell in a first feature, `foundation`: `AppCore`, the navigator tree from the profile (or from `docs/features/foundation.md`) and the `Services` wiring. Other features depend on it. Its first checkpoint ends with the app's first screen on both platforms; `Shared/` formatting and the `Clock` and `IdGenerator` services are not checkpoints of their own (§3).
+- Put the app shell in a first feature, `foundation`: `AppCore`, the navigator tree from the profile (or from `docs/features/foundation.md`) and the `Services` wiring. Other features depend on it. Its first checkpoint ends with the app's first screen on both platforms; `Shared/` formatting and the `Clock` and `IdGenerator` services are not checkpoints of their own (§3). In `shared` design (`nativestep.json`, ARCHITECTURE.md §10) that first checkpoint also builds `Shared/Design` on both platforms from `docs/design/system.md`: every token, and the components its screen uses. A later component is built in the first checkpoint whose screen uses it, on both platforms.
 - Set each screen's `feature`. Every screen has exactly one.
 
 ## 2. Order

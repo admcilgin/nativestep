@@ -31,6 +31,7 @@ Go through Core, then Host, then Mobile, on each platform. For each changed file
 - **Host.** Are the fixture services free of logic: a call in, a fixture out?
 - **Mobile.**
   - Do views only read state and send actions (R9)?
+  - In `shared` design (`nativestep.json`, ARCHITECTURE.md §10), does every color, type style, spacing and component in a view come from `Shared/Design`, under the same name on both platforms (R21)?
   - Is there navigation or business state in a view that belongs in Core?
   - Does anything reach a release build that must not (R20)?
 - **Structure.**

@@ -88,7 +88,7 @@ Open Claude Code in the Flutter project's parent directory and call the skills i
 
 | Step | Skill | What you get | What you decide |
 |---|---|---|---|
-| 1 | `step-adopt` | The native project next to the Flutter one (`nativestep init`), the scan, `spec/profile.md`, and the screen list in `spec/inventory.json` | The app name, bundle id, package and location (asked up front); then approve the profile, the `Decision:` lines first |
+| 1 | `step-adopt` | The native project next to the Flutter one (`nativestep init`), the scan, `spec/profile.md`, and the screen list in `spec/inventory.json` | The app name, bundle id, package, location and the design mode (§8), asked up front; then approve the profile, the `Decision:` lines first |
 | 2 | `step-reference` | The Flutter app as a test target: a binding under `spec/adapters/flutter/` and two marked lines in the Flutter repo | Nothing, unless the binding needs more than those two lines |
 | 3 | `step-plan` | Features, their order and their checkpoints in `spec/inventory.json` | Approve the plan |
 | 4 | `step-feature` | One feature, checkpoint by checkpoint, each through the gates below, with a commit and `spec/evidence/<feature>-<cp>/` | Approve each checkpoint (G5) |
@@ -103,7 +103,7 @@ Open Claude Code where the app should live and call the skills in this order (`/
 
 | Step | Skill | What you get | What you decide |
 |---|---|---|---|
-| 1 | `step-start` | Both native projects (`nativestep init`), a feature doc in `docs/features/` for `foundation` and for the first feature, with screens, service calls and numbered acceptance criteria, the other features as a list in build order, and the screen list in `spec/inventory.json` | The app name, bundle id, package and location; what the app is for and what ships first; then approve the two docs, the `Decision:` lines first |
+| 1 | `step-start` | Both native projects (`nativestep init`), a feature doc in `docs/features/` for `foundation` and for the first feature, with screens, service calls and numbered acceptance criteria, the other features as a list in build order, and the screen list in `spec/inventory.json` | The app name, bundle id, package, location and the design mode (§8); what the app is for and what ships first; then approve the two docs, the `Decision:` lines first |
 | 2 | `step-plan` | Features, their order and their checkpoints in `spec/inventory.json`, `foundation` first | Approve the plan |
 | 3 | `step-feature` | One feature, checkpoint by checkpoint: tests and lint at each one, the device run and the reviews once at the feature's close (§5) | Approve each feature once, at its close (G5): the running app, and the tests against the doc. `nativestep report` is the page to review from |
 
@@ -205,3 +205,16 @@ It lists the files it would add, update or remove. Run it without `--dry-run` to
 | `missing …/kits/test-sdk` | The project's `kits/` is gone, or a copied example's link points nowhere | `nativestep kits update`, or copy with `cp -RL` |
 | adb: `more than one device/emulator` | A phone and an emulator are both connected | `export ANDROID_SERIAL=emulator-5554` |
 | Shots of an iPad-like layout on iOS | A wide simulator is booted | Boot a phone-sized iPhone simulator (§1) |
+
+## 8. Design: one system or each platform's own
+
+`step-adopt` and `step-start` ask how the screens should be drawn and pass the answer to `nativestep init --design`. It is written to `nativestep.json` as `design`.
+
+| `--design` | You get | Choose it when |
+|---|---|---|
+| `shared` (default) | One design system on both platforms. In a migration, the Flutter app's theme and shared widgets are carried over as named tokens and components; in a new app, they come from your designs. The same screen looks the same on iOS and Android | The app has a look of its own: a brand, a designer, an existing Flutter design system |
+| `native` | Each platform's own bars, controls, fonts and spacing. Texts, formatting, states and the brand and error colors still match | The app should feel like a system app on each platform |
+
+In `shared`, the design system is one document, `docs/design/system.md`, that you approve. `foundation` builds it on both platforms before the first screen, every view draws only with it, and G3 fails a screen whose color, type, spacing or component differs from it or from the other platform. The comparison is a review of screenshots, not a pixel diff: text rendering and screen sizes differ between the platforms. The rules are in [ARCHITECTURE.md](ARCHITECTURE.md) §10.
+
+A project created before this choice existed has no `design` and is `native`.

@@ -52,6 +52,14 @@ One row per class that talks to anything outside the process (network, storage, 
 - Plugins that wrap platform features (camera, notifications, payments, biometrics): which target API replaces each.
 - Fonts and images: where they are and whether the target copies them.
 
+## Design system
+
+- Where is the theme: `ThemeData`, the color schemes for each appearance, the text styles, and the constants for spacing, radii and elevation?
+- Which fonts and which icon set does the app use?
+- Which widgets do several features share (buttons, fields, cards, list rows, bars, dialogs, empty and error views), and which variants and states does each have?
+- Where do screens write a color, size or padding in place instead of taking it from the theme?
+- `Decision:` the design mode, `shared` or `native` (ARCHITECTURE.md §10). In `shared`, these answers become `docs/design/system.md`.
+
 ## Node tree
 
 Written by step-reference. The target names the binding publishes, which the tests and both native apps use.

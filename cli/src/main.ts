@@ -32,7 +32,7 @@ drive a running app
   nativestep session stop [--target <t>]
 
 set up and maintain
-  nativestep init <dir> --app <Name> --ios-bundle-id <id> --android-package <package> [--reference <flutter-path>] [--force]
+  nativestep init <dir> --app <Name> --ios-bundle-id <id> --android-package <package> [--design shared|native] [--reference <flutter-path>] [--force]
   nativestep scan [<flutter-path>] [--json]              raw facts of a Flutter project, into spec/inventory.json
   nativestep kits update [--dry-run]                     brings the project's kits/ up to this nativestep's
   nativestep migrate finish [--dry-run] [--force]        retires the Flutter reference

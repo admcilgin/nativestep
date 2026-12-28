@@ -24,6 +24,8 @@ export interface Target {
 export interface Config {
   protocol: number;
   kits: string;
+  /** How screens are drawn (ARCHITECTURE.md §10); a project without it is `native`. Skills read it, the CLI does not. */
+  design?: "shared" | "native";
   app: { name: string; iosBundleId: string; androidPackage: string };
   paths?: { tests?: string; fixtures?: string };
   targets: Record<string, Target>;
