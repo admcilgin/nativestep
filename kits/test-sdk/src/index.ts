@@ -1,4 +1,5 @@
 import { afterEach } from "bun:test";
+import { rmSync, writeFileSync } from "node:fs";
 import { Connection, PROTOCOL_VERSION } from "./connection.ts";
 import { loadFixtures } from "./fixtures.ts";
 
@@ -18,6 +19,22 @@ export interface Node {
   name: string;
   state: State;
   actions: ActionInfo[];
+}
+
+/** One thing the screen draws (PROTOCOL.md §3 `layout`). `frame` is x, y, width, height in points or dp. */
+export interface LayoutElement {
+  id?: string;
+  kind: "button" | "text" | "field" | "image" | "switch" | "other";
+  text?: string;
+  value?: string;
+  enabled: boolean;
+  selected?: boolean;
+  frame: [number, number, number, number];
+}
+
+export interface Layout {
+  screen: { width: number; height: number };
+  elements: LayoutElement[];
 }
 
 /** A protocol error (PROTOCOL.md §8). Extra fields such as `available` or `errors` are copied onto it. */
@@ -43,6 +60,7 @@ const TIMEOUT_MS = Number(env.NATIVESTEP_TIMEOUT_MS ?? 3000);
 const INTERVAL_MS = 25;
 
 let shared: Promise<Connection> | null = null;
+let capabilities: string[] = [];
 
 /** One connection per test process (COMPONENTS.md §2); every session() sends a new `start`. */
 function connection(): Promise<Connection> {
@@ -55,6 +73,7 @@ function connection(): Promise<Connection> {
     const hello = await conn.request("hello", { protocol: PROTOCOL_VERSION });
     if (!hello.ok) throw new NativeStepError(hello.error);
     if (!hello.capabilities?.includes("start")) throw new Error(`target ${hello.target} cannot start fixture sessions`);
+    capabilities = hello.capabilities;
     // A device port answers for whichever debug app holds it; another project's app there fails every test late.
     if (env.NATIVESTEP_APP && hello.app !== env.NATIVESTEP_APP) {
       throw new Error(`connected to app "${hello.app}", expected "${env.NATIVESTEP_APP}": another nativestep app holds ${env.NATIVESTEP_CONNECT ?? "the port"}; stop it and run again`);
@@ -96,6 +115,17 @@ if (env.NATIVESTEP_SHOT_CMD && env.NATIVESTEP_SHOT_OUT) {
       await app.ls().catch(() => {});
     }
     await Bun.sleep(settleMs);
+    // The layout goes next to the screenshot; `nativestep shot` compares the targets' files.
+    const layoutFile = env.NATIVESTEP_SHOT_OUT!.replace(/\.png$/, "") + ".layout.json";
+    rmSync(layoutFile, { force: true });
+    if (capabilities.includes("layout")) {
+      // The node of this moment, not of before the wait: a dialog may have come up since.
+      await app.ls().catch(() => {});
+      const { screen, elements } = await app.layout();
+      const head = { target: env.NATIVESTEP_TARGET, node: app.node.name, actions: app.node.actions.map(({ name, lentBy }) => ({ name, lentBy })), screen };
+      // One element per line, so a change to the screen reads as a change of lines.
+      writeFileSync(layoutFile, `${JSON.stringify(head).slice(0, -1)},"elements":[\n${elements.map((e) => JSON.stringify(e)).join(",\n")}\n]}\n`);
+    }
     const command = env.NATIVESTEP_SHOT_CMD!.replaceAll("{out}", `'${env.NATIVESTEP_SHOT_OUT!.replaceAll("'", "'\\''")}'`);
     const r = Bun.spawnSync(["sh", "-c", command], { cwd: env.NATIVESTEP_ROOT, stdout: "pipe", stderr: "pipe" });
     if (r.exitCode !== 0) throw new Error(`screenshot failed: ${command}\n${r.stderr}`);
@@ -139,6 +169,13 @@ export class App {
     if (pred) await this.until(() => holds(pred, this.node.state), `predicate after ${action}`);
     else await this.until(() => !this.busy, `effects of ${action} to finish`);
     return this.state;
+  }
+
+  /** What the screen draws now. Device targets only: a headless host has no views and answers `unsupported`. */
+  async layout(): Promise<Layout> {
+    const res = await this.conn.request("layout");
+    if (!res.ok) throw new NativeStepError(res.error);
+    return { screen: res.screen, elements: res.elements };
   }
 
   /** Asserts that `action` is not offered on the focused node. */

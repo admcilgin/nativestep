@@ -6,7 +6,7 @@ struct AboutView: View {
 
     var body: some View {
         List {
-            Button("Show license") { vm.send(.openLicense) }
+            Button("Show license") { vm.send(.openLicense) }.accessibilityIdentifier("openLicense")
         }
         .navigationTitle("About")
     }

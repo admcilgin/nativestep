@@ -9,22 +9,24 @@ struct SampleView: View {
         List {
             Section {
                 HStack(spacing: 24) {
-                    Button("−") { vm.send(.decrement) }
+                    Button("−") { vm.send(.decrement) }.accessibilityIdentifier("decrement")
                     Text("\(vm.state.count)").font(.largeTitle).monospacedDigit()
-                    Button("+") { vm.send(.increment) }
+                    Button("+") { vm.send(.increment) }.accessibilityIdentifier("increment")
                 }
                 .buttonStyle(.bordered)
             }
             Section {
                 Button(vm.state.loading ? "Loading…" : "Load items") { vm.send(.load) }
                     .disabled(vm.state.loading)
+                    // The id is the action's name, so `nativestep shot` can tell that the action has a control (R22).
+                    .accessibilityIdentifier("load")
                 if let error = vm.state.error {
                     Text("Error: \(error.message ?? error.code)").foregroundStyle(.red)
                 }
             }
             Section {
                 ForEach(vm.state.items, id: \.id) { item in
-                    Button(item.title) { vm.send(.openDetail(id: item.id)) }
+                    Button(item.title) { vm.send(.openDetail(id: item.id)) }.accessibilityIdentifier("openDetail:\(item.id)")
                 }
             }
         }

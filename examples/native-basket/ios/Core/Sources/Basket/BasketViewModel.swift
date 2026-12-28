@@ -23,6 +23,7 @@ public final class BasketViewModel {
         case add(productId: String, name: String, priceCents: Int)
         case addOne(productId: String)
         case removeOne(productId: String)
+        case clear
         case placeOrder
     }
 
@@ -74,6 +75,10 @@ public final class BasketViewModel {
                 state.lines[i].quantity -= 1
                 if state.lines[i].quantity == 0 { state.lines.remove(at: i) }
             }
+            return []
+        case .action(.clear):
+            // Not while an order is in flight: its answer would empty the basket anyway (docs/features/clear.md, AC4).
+            if !state.placing { state.lines = [] }
             return []
         case .action(.placeOrder):
             guard !state.lines.isEmpty, !state.placing else { return [] }

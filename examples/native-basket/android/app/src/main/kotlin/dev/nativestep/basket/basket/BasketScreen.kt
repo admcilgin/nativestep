@@ -18,12 +18,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dev.nativestep.basket.shared.Minus
 import dev.nativestep.basket.shared.errorMessage
@@ -46,10 +48,10 @@ fun BasketScreen(vm: BasketViewModel) {
                         supportingContent = { Text("${line.quantity} × ${formatPrice(line.priceCents)}") },
                         trailingContent = {
                             Row {
-                                IconButton(onClick = { vm.send(BasketViewModel.Action.RemoveOne(line.productId)) }) {
+                                IconButton(onClick = { vm.send(BasketViewModel.Action.RemoveOne(line.productId)) }, Modifier.testTag("removeOne:${line.productId}")) {
                                     Icon(Icons.Filled.Minus, contentDescription = "Remove one")
                                 }
-                                IconButton(onClick = { vm.send(BasketViewModel.Action.AddOne(line.productId)) }) {
+                                IconButton(onClick = { vm.send(BasketViewModel.Action.AddOne(line.productId)) }, Modifier.testTag("addOne:${line.productId}")) {
                                     Icon(Icons.Filled.Add, contentDescription = "Add one")
                                 }
                             }
@@ -63,8 +65,13 @@ fun BasketScreen(vm: BasketViewModel) {
                 Button(
                     onClick = { vm.send(BasketViewModel.Action.PlaceOrder) },
                     enabled = !state.placing,
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("placeOrder"),
                 ) { Text("Place order") }
+                TextButton(
+                    onClick = { vm.send(BasketViewModel.Action.Clear) },
+                    enabled = !state.placing,
+                    modifier = Modifier.fillMaxWidth().testTag("clear"),
+                ) { Text("Clear basket") }
             }
         }
     }

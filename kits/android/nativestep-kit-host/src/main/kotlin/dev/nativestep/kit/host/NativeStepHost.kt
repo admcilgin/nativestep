@@ -40,6 +40,7 @@ class ProtocolError(
  * The protocol server (PROTOCOL.md). [makeRoot] builds the app's root from fixture services, runs its effects
  * in the given scope and opens the route if one is given (R3, R16). In a debug app it also swaps the core the
  * UI draws. Every request and effect runs on [dispatcher]: the app's main dispatcher, or a single host thread.
+ * [layout] reads what the screen draws (PROTOCOL.md §3 `layout`); a debug app passes it, the headless host has none.
  */
 class NativeStepHost(
     private val app: String,
@@ -47,6 +48,7 @@ class NativeStepHost(
     private val dispatcher: CoroutineDispatcher = Executors.newSingleThreadExecutor {
         Thread(it, "nativestep").apply { isDaemon = true }
     }.asCoroutineDispatcher(),
+    private val layout: (() -> Map<String, JsonElement>)? = null,
     private val makeRoot: (fixtures: FixtureStore, route: String?, scope: CoroutineScope) -> IntrospectionNode,
 ) {
     private var scope: CoroutineScope? = null
@@ -154,7 +156,7 @@ class NativeStepHost(
                 "protocol" to JsonPrimitive(PROTOCOL_VERSION),
                 "target" to JsonPrimitive(target),
                 "app" to JsonPrimitive(app),
-                "capabilities" to JsonArray(listOf(JsonPrimitive("start"))),
+                "capabilities" to JsonArray(listOfNotNull("start", "layout".takeIf { layout != null }).map(::JsonPrimitive)),
             )
         }
         "start" -> {
@@ -195,12 +197,16 @@ class NativeStepHost(
             }
             snapshot()
         }
+        "layout" -> {
+            checkSession()
+            layout?.invoke() ?: throw ProtocolError("unsupported", "layout needs a device target: the headless host draws no views")
+        }
         "stop" -> {
             stop()
             emptyMap()
         }
         else -> throw ProtocolError("unknown_command", "unknown command $cmd",
-            mapOf("commands" to JsonArray(listOf("hello", "start", "ls", "do", "stop").map(::JsonPrimitive))))
+            mapOf("commands" to JsonArray(listOf("hello", "start", "ls", "do", "layout", "stop").map(::JsonPrimitive))))
     }
 
     private fun stop() {

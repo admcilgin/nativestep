@@ -49,3 +49,12 @@ test("an action that does not exist is reported with the available ones", async 
     expect.arrayContaining(["increment", "decrement", "set", "load", "openDetail"]),
   );
 });
+
+test("layout lists the controls on a device's screen; a headless host answers unsupported", async () => {
+  const app = await conformance();
+  await app.precondition("Sample", (s) => s.loading === false);
+  const layout = await app.layout().catch((e) => e);
+  if (layout instanceof Error) return expect(layout).toMatchObject({ code: "unsupported" });
+  // A control carries the name of the action it sends as its id (ARCHITECTURE.md R22).
+  expect(layout.elements.map((e) => e.id)).toEqual(expect.arrayContaining(["increment", "decrement", "load"]));
+});

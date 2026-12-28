@@ -33,6 +33,7 @@ class BasketViewModel(
         data class Add(val productId: String, val name: String, val priceCents: Int) : Action
         data class AddOne(val productId: String) : Action
         data class RemoveOne(val productId: String) : Action
+        data object Clear : Action
         data object PlaceOrder : Action
     }
 
@@ -75,6 +76,11 @@ class BasketViewModel(
                         .map { if (it.productId == action.productId) it.copy(quantity = it.quantity - 1) else it }
                         .filter { it.quantity > 0 },
                 )
+                emptyList()
+            }
+            // Not while an order is in flight: its answer would empty the basket anyway (docs/features/clear.md, AC4).
+            Action.Clear -> {
+                if (!_state.value.placing) setLines(emptyList())
                 emptyList()
             }
             Action.PlaceOrder ->

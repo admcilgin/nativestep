@@ -263,6 +263,7 @@
     },
     {
       "name": "ProductList",
+      "noControl": ["search", "refresh"],
       "feature": "catalog",
       "reference": "driven",
       "source": [
@@ -418,6 +419,19 @@
         {
           "id": "cp1",
           "title": "Sort the product list by price, low to high or high to low",
+          "status": "in_progress"
+        }
+      ]
+    },
+    {
+      "name": "clear",
+      "dependsOn": [
+        "basket"
+      ],
+      "checkpoints": [
+        {
+          "id": "cp1",
+          "title": "Empty the basket with one control",
           "status": "in_progress"
         }
       ]

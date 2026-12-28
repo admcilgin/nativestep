@@ -23,6 +23,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dev.nativestep.basket.shared.errorMessage
 import dev.nativestep.basket.shared.formatPrice
@@ -37,7 +38,7 @@ fun ProductDetailScreen(vm: ProductDetailViewModel, onBack: () -> Unit) {
     Column {
         TopAppBar(
             title = { Text(product?.name ?: "") },
-            navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
+            navigationIcon = { IconButton(onClick = onBack, Modifier.testTag("goBack")) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") } },
             windowInsets = WindowInsets(0),
         )
         when {
@@ -46,7 +47,7 @@ fun ProductDetailScreen(vm: ProductDetailViewModel, onBack: () -> Unit) {
                 Text(product.description)
                 Button(
                     onClick = { vm.send(ProductDetailViewModel.Action.AddToBasket) },
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("addToBasket"),
                 ) {
                     Icon(Icons.Filled.ShoppingCart, contentDescription = null)
                     Text("Add to basket", Modifier.padding(start = 8.dp))

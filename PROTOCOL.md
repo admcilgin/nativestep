@@ -11,6 +11,7 @@ The conformance tests live in `templates/spec/tests/_sample/`, and every target 
 | Wire format | One JSON message per line; one response per request, in order (§1, §2) |
 | Commands | `hello` → `start` → any number of `ls` and `do` → `stop` (§3) |
 | What you get back | The focused node: its `name`, `state`, `actions`, the `path` to it, and `busy` (§4) |
+| What the screen draws | `layout`, on a device target: every element's kind, text, state and frame (§3) |
 | How to wait | Poll `ls` until `busy` is `false`, or until the state you expect; never sleep (§3 `do`) |
 | Services in a session | Answered from the fixture document sent with `start`; a call without a match, or any network request, poisons the session (§6, §7) |
 | Errors | `{ "ok": false, "error": { "code", "message", … } }`; the codes are in §8 |
@@ -50,7 +51,7 @@ The first request after connecting.
 ← { "id": 1, "ok": true, "protocol": 1, "target": "ios", "app": "Basket", "capabilities": ["start"] }
 ```
 
-If `capabilities` does not include `start`, the target cannot start a session with fixtures. On such a target only `ls` and `do` are possible, against the running app's current state. If the versions do not match, the response is a `protocol_mismatch` error.
+If `capabilities` does not include `start`, the target cannot start a session with fixtures. On such a target only `ls` and `do` are possible, against the running app's current state. A target that can answer `layout` lists it too. If the versions do not match, the response is a `protocol_mismatch` error.
 
 ### `start`
 
@@ -87,6 +88,29 @@ The response shows the state right after the action is sent. Effect results appe
 ### `stop`
 
 Ends the session. A headless host process stays up and waits for a new `start`.
+
+### `layout`
+
+What the screen draws, read from the platform's accessibility tree: the views, where `ls` gives the ViewModel. Only a target whose `hello` lists `layout` in `capabilities` answers it: the iOS and Android debug apps. A headless host draws nothing and answers `unsupported`.
+
+```json
+→ { "id": 5, "cmd": "layout" }
+← { "id": 5, "ok": true, "screen": { "width": 420, "height": 912 }, "elements": [
+     { "id": "openProduct:tea", "kind": "button", "text": "Tea, $4.50", "enabled": true, "frame": [20, 228, 380, 73] },
+     { "kind": "field", "text": "Search products", "enabled": true, "frame": [20, 174, 380, 44] },
+     { "kind": "button", "text": "Products", "enabled": true, "selected": true, "frame": [120, 833, 94, 54] } ] }
+```
+
+- `elements`: what a screen reader would stop on, in the platform's order: elements on the screen, not those scrolled away. While a dialog or a sheet is shown, only its elements.
+- `kind`: `button`, `text`, `field`, `switch`, `image` or `other`.
+- `text`: what the element says. A button or a row says its texts joined with `, `; a field says its label, or its placeholder while it is empty.
+- `value`: a field's content, never a password's; `"1"` or `"0"` for a switch. A platform may add a value of its own to other kinds, such as a tab's badge.
+- `id`: the element's accessibility identifier on iOS, its test tag on Android. A control that sends an action carries the action's name (ARCHITECTURE.md R22). Platforms give some of their own elements an id too.
+- `enabled`, and `selected` when it is true.
+- `clipped`, when the screen's edge cuts the element: the content goes on beyond it.
+- `frame`: `[x, y, width, height]` from the top left of the screen, in points on iOS and dp on Android. `screen` is in the same unit.
+
+The layout is the screen at the moment of the request. After a `do`, poll `ls` until `busy` is `false` and let the animation end before asking.
 
 ## 4. Node and focus
 

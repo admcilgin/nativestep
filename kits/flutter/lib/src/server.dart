@@ -161,6 +161,9 @@ class StepServer {
         action.perform((input as Map).cast<String, Object?>());
         await settle?.call();
         return _snapshot();
+      case 'layout':
+        // The reference is compared by its screenshot; only the native targets read their layout.
+        throw ProtocolError('unsupported', 'the Flutter reference does not report its layout');
       case 'stop':
         _stop();
         return {};

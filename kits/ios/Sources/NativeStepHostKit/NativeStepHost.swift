@@ -29,6 +29,11 @@ public final class NativeStepHost {
     public typealias MakeRoot = @MainActor (_ fixtures: FixtureStore, _ route: String?) throws -> any IntrospectionNodeProviding
 
     static let protocolVersion = 1
+    #if canImport(UIKit)
+    static let capabilities: JSONValue = ["start", "layout"]
+    #else
+    static let capabilities: JSONValue = ["start"]
+    #endif
     private let app: String
     private let target: String
     private let makeRoot: MakeRoot
@@ -169,7 +174,10 @@ public final class NativeStepHost {
             guard request["protocol"] == .int(Self.protocolVersion) else {
                 throw ProtocolError("protocol_mismatch", "this host speaks protocol \(Self.protocolVersion)", ["supported": [.int(Self.protocolVersion)]])
             }
-            return ["protocol": .int(Self.protocolVersion), "target": .string(target), "app": .string(app), "capabilities": ["start"]]
+            #if canImport(UIKit)
+            enableAccessibilityTree()
+            #endif
+            return ["protocol": .int(Self.protocolVersion), "target": .string(target), "app": .string(app), "capabilities": Self.capabilities]
 
         case "start":
             stop()
@@ -208,12 +216,20 @@ public final class NativeStepHost {
             }
             return try snapshot()
 
+        case "layout":
+            try checkSession()
+            #if canImport(UIKit)
+            return screenLayout()
+            #else
+            throw ProtocolError("unsupported", "layout needs a device target: the headless host draws no views")
+            #endif
+
         case "stop":
             stop()
             return [:]
 
         default:
-            throw ProtocolError("unknown_command", "unknown command \(cmd)", ["commands": ["hello", "start", "ls", "do", "stop"]])
+            throw ProtocolError("unknown_command", "unknown command \(cmd)", ["commands": ["hello", "start", "ls", "do", "layout", "stop"]])
         }
     }
 
