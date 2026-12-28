@@ -177,7 +177,7 @@ function criteriaOf(root: string, feature: string, tested: Set<string>): Feature
 }
 
 /** The evidence folder of a checkpoint: `<feature>-<cp>`, or one shared with the others it covers (`auth-cp1-cp2`, a feature's close). */
-function evidenceDir(root: string, feature: string, cp: string): string | undefined {
+export function evidenceDir(root: string, feature: string, cp: string): string | undefined {
   const dir = join(root, "spec/evidence");
   if (!existsSync(dir)) return undefined;
   const name = readdirSync(dir).find((d) => d.startsWith(`${feature}-`) && d.slice(feature.length + 1).split("-").includes(cp));

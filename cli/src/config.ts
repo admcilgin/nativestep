@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
 export interface DeviceConfig {
@@ -74,20 +75,40 @@ export function sh(command: string, cwd: string): { ok: boolean; output: string 
   return { ok: r.exitCode === 0, output: r.stdout.toString() + r.stderr.toString() };
 }
 
-/** Runs the build (and, for devices, setup) commands of a target. Returns false and prints output on failure. */
-export function prepare(project: Project, name: string, mode: Mode, { setup = true } = {}): boolean {
+/** Whether the caller set JAVA_HOME; when not, `main` fills it in with `findJdk`. */
+export const JAVA_HOME_GIVEN = Boolean(process.env.JAVA_HOME);
+const STUDIO_JDKS = [
+  "/Applications/Android Studio.app/Contents/jbr/Contents/Home",
+  join(homedir(), "Applications/Android Studio.app/Contents/jbr/Contents/Home"),
+  "/opt/android-studio/jbr",
+  "/usr/local/android-studio/jbr",
+];
+
+/** Android Studio's bundled JDK: Gradle and the Android host need one, and most machines that build Android have this one. */
+export function findJdk(candidates = STUDIO_JDKS): string | undefined {
+  return candidates.find((dir) => existsSync(join(dir, "bin/java")));
+}
+
+/** Runs a target's build command (`build`, or `device.build` on a device). Prints the output on failure. */
+export async function build(project: Project, name: string, mode: Mode): Promise<{ ok: boolean; ms: number }> {
   const t = target(project, name);
-  const steps: [string, string | undefined][] =
-    mode === "headless" ? [["build", t.build]] : [["device.build", t.device?.build], ...(setup ? [["device.setup", t.device?.setup] as [string, string | undefined]] : [])];
-  for (const [label, command] of steps) {
-    if (!command) continue;
-    const r = sh(command, project.root);
-    if (!r.ok) {
-      console.error(`${name}: ${label} failed: ${command}\n${r.output}`);
-      return false;
-    }
-  }
-  return true;
+  const [label, command] = mode === "headless" ? ["build", t.build] : ["device.build", t.device?.build];
+  if (!command) return { ok: true, ms: 0 };
+  const started = performance.now();
+  // Not spawnSync: `nativestep test` builds its targets at the same time.
+  const p = Bun.spawn(["sh", "-c", command], { cwd: project.root, stdout: "pipe", stderr: "pipe" });
+  const [out, err, code] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text(), p.exited]);
+  if (code !== 0) console.error(`${name}: ${label} failed: ${command}\n${out}${err}`);
+  return { ok: code === 0, ms: Math.round(performance.now() - started) };
+}
+
+/** Runs a device target's `device.setup` (launch, port forward); headless targets have none. Prints the output on failure. */
+export function setup(project: Project, name: string, mode: Mode): boolean {
+  const command = mode === "device" ? target(project, name).device?.setup : undefined;
+  if (!command) return true;
+  const r = sh(command, project.root);
+  if (!r.ok) console.error(`${name}: device.setup failed: ${command}\n${r.output}`);
+  return r.ok;
 }
 
 /** Environment the test SDK reads to reach a target (COMPONENTS.md §2). */
