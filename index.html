@@ -7,64 +7,69 @@
 <meta name="description" content="Build native iOS (SwiftUI) and Android (Compose) apps with agents: migrate a Flutter app or start a new one, then develop feature by feature with shared behavior tests and gated checkpoints.">
 <link rel="stylesheet" href="site/style.css">
 <style>
-  .hero { padding-top: 88px; padding-bottom: 64px; }
-  .eyebrow { display: inline-block; font: 600 13px var(--mono); color: var(--accent); background: var(--accent-soft); padding: 4px 10px; border-radius: 999px; margin-bottom: 20px; }
-  .hero h1 { font-size: clamp(34px, 5.4vw, 56px); line-height: 1.08; letter-spacing: -0.03em; margin: 0 0 20px; max-width: 16ch; }
-  .lead { font-size: 19px; color: var(--muted); max-width: 60ch; margin: 0 0 32px; }
-  .hero .cmd { max-width: 640px; margin-bottom: 20px; }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-  .hero-note { font-size: 14px; color: var(--muted); margin-top: 16px; }
+  .hero { padding: 96px 0 72px; }
+  .hero h1 { font-size: clamp(36px, 5.6vw, 60px); line-height: 1.05; letter-spacing: -0.035em; font-weight: 680; margin: 0 0 20px; max-width: 15ch; }
+  .lead { font-size: 19px; line-height: 1.55; color: var(--muted); max-width: 58ch; margin: 0 0 32px; }
+  .hero .cmd { max-width: 620px; margin-bottom: 18px; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+  .hero-note { font-size: 14px; color: var(--muted); margin: 18px 0 0; }
 
-  section { padding: 56px 0; border-top: 1px solid var(--line); }
-  h2 { font-size: 28px; letter-spacing: -0.02em; margin: 0 0 8px; }
-  .sub { color: var(--muted); margin: 0 0 32px; max-width: 64ch; }
+  /* A section: its title on the left, its content on the right. */
+  .sec { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px 48px; padding: 56px 0; border-top: 1px solid var(--line); }
+  .sec h2 { font-size: 20px; letter-spacing: -0.015em; margin: 0 0 8px; }
+  .sec > div:first-child p { color: var(--muted); font-size: 15px; margin: 0; }
+  .sec > * { min-width: 0; }
+  @media (max-width: 820px) { .sec { grid-template-columns: minmax(0, 1fr); padding: 44px 0; } }
 
-  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; }
-  .card h3 { margin: 0 0 8px; font-size: 18px; }
-  .card p { margin: 0 0 16px; color: var(--muted); font-size: 15px; }
-  .card .skills { font: 13px var(--mono); color: var(--text); background: var(--code-bg); border-radius: 6px; padding: 8px 10px; margin: 0 0 16px; }
-  .card .more { margin-top: auto; font-size: 15px; font-weight: 600; color: var(--accent); }
-  a.card { color: var(--text); }
-  a.card:hover { text-decoration: none; border-color: var(--accent); }
-  .num { font: 600 13px var(--mono); color: var(--accent); margin-bottom: 10px; }
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .rows li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 24px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .rows li:first-child { padding-top: 0; }
+  .rows li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .rows h3 { font-size: 16px; margin: 0; }
+  .rows p { grid-column: 1; margin: 0; color: var(--muted); font-size: 15px; max-width: 60ch; }
+  .rows .chain { grid-column: 1; font: 13px var(--mono); color: var(--muted); margin-top: 4px; }
+  .rows .go { grid-column: 2; grid-row: 1; font-size: 14.5px; white-space: nowrap; }
+  @media (max-width: 560px) { .rows li { grid-template-columns: 1fr; } .rows .go { grid-column: 1; grid-row: auto; margin-top: 6px; } }
 
-  /* tests once, code twice */
-  .flow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; }
-  .box { border: 1px solid var(--line); border-radius: 12px; padding: 18px; background: var(--card); }
-  .box h4 { margin: 0 0 6px; font-size: 15px; }
-  .box p { margin: 0; color: var(--muted); font-size: 14px; }
-  .box.shared { border-color: var(--accent); background: var(--accent-soft); }
-  .targets { display: grid; gap: 10px; }
-  .target { display: flex; justify-content: space-between; gap: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--card); font-size: 15px; }
-  .target code { color: var(--muted); }
-  .arrow { color: var(--muted); font: 20px var(--mono); }
-  @media (max-width: 720px) { .flow { grid-template-columns: 1fr; } .arrow { transform: rotate(90deg); justify-self: center; } }
+  .code { margin: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-soft); padding: 16px 18px; overflow-x: auto; font-size: 13px; line-height: 1.6; }
+  .code .c { color: var(--muted); }
+  .targets { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 0; border: 1px solid var(--line); border-radius: 8px; }
+  .targets li { display: flex; align-items: baseline; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .targets li:last-child { border-bottom: 0; }
+  .targets .ok { color: var(--ok); font: 13px var(--mono); }
+  .targets small { color: var(--muted); margin-left: auto; font: 13px var(--mono); }
 
-  .gates { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); counter-reset: g; }
-  .gate { border: 1px solid var(--line); border-radius: 10px; padding: 14px; background: var(--card); }
-  .gate b { display: block; font: 600 14px var(--mono); color: var(--accent); }
-  .gate span { display: block; font-weight: 600; margin: 2px 0 4px; }
-  .gate small { color: var(--muted); font-size: 13px; line-height: 1.45; display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; font-size: 13px; font-weight: 600; color: var(--muted); padding: 0 16px 8px 0; border-bottom: 1px solid var(--line); }
+  td { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { white-space: nowrap; font-weight: 600; }
+  td.m, td code { font-family: var(--mono); font-size: 13px; font-weight: 400; }
+  td:last-child { color: var(--muted); padding-right: 0; }
+  .split { display: grid; gap: 36px; }
+  .split td:first-child { width: 260px; }
+  .split h3 { font-size: 15px; margin: 0 0 12px; }
 
-  .two { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  td { padding: 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-  td:first-child { white-space: nowrap; padding-right: 16px; }
-  td code { font-size: 13px; }
-  td:last-child { color: var(--muted); }
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 8px; }
+  .modes > div { padding: 18px 20px; }
+  .modes > div + div { border-left: 1px solid var(--line); }
+  .modes h3 { font: 600 14px var(--mono); margin: 0 0 6px; }
+  .modes h3 span { font: 400 13px var(--sans); color: var(--muted); margin-left: 6px; }
+  .modes p { margin: 0; color: var(--muted); font-size: 15px; }
+  @media (max-width: 620px) { .modes > div + div { border-left: 0; border-top: 1px solid var(--line); } }
+  .after { margin: 16px 0 0; font-size: 15px; color: var(--muted); }
 
-  .status { font-size: 15px; color: var(--muted); }
-  .status strong { color: var(--text); }
+  .status { padding: 40px 0 0; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+  .status p { margin: 0 0 8px; max-width: 80ch; }
+  @media (max-width: 560px) { .split td:first-child { width: auto; white-space: normal; } }
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="./"><span class="brand-mark">ns</span>nativestep</a>
+    <a class="brand" href="./"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8" y="8" width="11" height="11" rx="2.5" fill="currentColor"/></svg>nativestep</a>
     <nav>
       <a href="how.html">How it works</a>
-      <a href="docs.html?doc=GUIDE">Guide</a>
       <a href="docs.html">Docs</a>
       <a class="wide" href="https://github.com/admcilgin/nativestep/releases">Releases</a>
       <a href="https://github.com/admcilgin/nativestep">GitHub</a>
@@ -72,142 +77,158 @@
   </div>
 </header>
 
-<main>
-  <div class="wrap hero">
-    <span class="eyebrow">SwiftUI · Jetpack Compose · Claude Code</span>
+<main class="wrap">
+  <section class="hero">
     <h1>Native iOS and Android apps, built by agents.</h1>
-    <p class="lead">Two separate native codebases that pass the same behavior tests. Migrate a Flutter app screen by screen, or start a new app from feature docs. Then develop feature by feature in small checkpoints, each through the same six gates.</p>
+    <p class="lead">A SwiftUI app and a Compose app, written separately and held to the same behavior by one set of tests. Migrate a Flutter app screen by screen, or start a new one from feature docs.</p>
     <div class="cmd"><code id="install">curl -fsSL https://admcilgin.github.io/nativestep/install.sh | bash</code><button class="copy" data-copy="install">Copy</button></div>
     <div class="hero-actions">
       <a class="btn primary" href="docs.html?doc=GUIDE">Read the guide</a>
-      <a class="btn" href="how.html">See how it works</a>
-      <a class="btn" href="https://github.com/admcilgin/nativestep">View on GitHub</a>
+      <a href="how.html">See how it works</a>
     </div>
-    <p class="hero-note">Installs the <code>nativestep</code> CLI into <code>~/.nativestep</code> and the skills plugin into Claude Code. macOS or Linux, arm64 or x64. Then run <code>nativestep doctor</code>.</p>
-  </div>
-
-  <section>
-    <div class="wrap">
-      <h2>Two ways in, one way of working</h2>
-      <p class="sub">A project starts once, from an existing app or from nothing. After that, every project is developed the same way. You ask Claude Code in words or call the skills by name; you make the decisions they hand you.</p>
-      <div class="grid">
-        <div class="card">
-          <div class="num">Start · migrate</div>
-          <h3>Migrate a Flutter app</h3>
-          <p>The Flutter app becomes the test reference. Screens move to native one checkpoint at a time, and every test must pass on Flutter first.</p>
-          <div class="skills">step-adopt → step-reference → step-plan → step-feature</div>
-          <a class="more" href="how.html#migrate">Watch the migration →</a>
-        </div>
-        <div class="card">
-          <div class="num">Start · new app</div>
-          <h3>Start a new app</h3>
-          <p>Your idea becomes feature docs with screens, service calls and numbered acceptance criteria. The docs are the reference the tests are written from.</p>
-          <div class="skills">step-start → step-plan → step-feature</div>
-          <a class="more" href="how.html#new">Watch a new app start →</a>
-        </div>
-        <div class="card">
-          <div class="num">Then · every day</div>
-          <h3>Develop feature by feature</h3>
-          <p>Add or change a feature through its doc, fix bugs with a failing test first, and see progress and gate results in <code>nativestep status</code>.</p>
-          <div class="skills">step-plan · step-feature · step-fix</div>
-          <a class="more" href="how.html#feature">Watch a feature get built →</a>
-        </div>
-      </div>
-    </div>
+    <p class="hero-note">Installs the <code>nativestep</code> CLI and the Claude Code skills. macOS or Linux, arm64 or x64. Then run <code>nativestep doctor</code>.</p>
   </section>
 
-  <section>
-    <div class="wrap">
+  <section class="sec">
+    <div>
+      <h2>Where you start</h2>
+      <p>A project starts once. After that every project is developed the same way.</p>
+    </div>
+    <ul class="rows">
+      <li>
+        <h3>Migrate a Flutter app</h3>
+        <p>The Flutter app becomes the test reference. Screens move to native one checkpoint at a time, and every test passes on Flutter first.</p>
+        <span class="chain">step-adopt → step-reference → step-plan → step-feature</span>
+        <a class="go" href="how.html#migrate">Walk through it</a>
+      </li>
+      <li>
+        <h3>Start a new app</h3>
+        <p>Your idea becomes feature docs with screens, service calls and numbered acceptance criteria. The tests are written from the docs.</p>
+        <span class="chain">step-start → step-plan → step-feature</span>
+        <a class="go" href="how.html#new">Walk through it</a>
+      </li>
+      <li>
+        <h3>Develop feature by feature</h3>
+        <p>Add or change a feature through its doc, and fix a bug with a failing test first. <code>nativestep status</code> shows what is done and what is next.</p>
+        <span class="chain">step-plan · step-feature · step-fix</span>
+        <a class="go" href="how.html#feature">Walk through it</a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="sec">
+    <div>
       <h2>Tests once, code twice</h2>
-      <p class="sub">iOS and Android share no code. They share the behavior contract: one JSON protocol, one set of tests and fixtures. The same test drives every target through the protocol, headless or on a simulator and emulator.</p>
-      <div class="flow">
-        <div class="box shared">
-          <h4>spec/ · written once</h4>
-          <p>Behavior tests in TypeScript (<code>@nativestep/test</code>) and the fixtures that stand in for the network.</p>
-        </div>
-        <div class="arrow">→</div>
-        <div class="targets">
-          <div class="target"><span>Flutter reference <small>(migration only)</small></span><code>:7357</code></div>
-          <div class="target"><span>iOS · SwiftUI · NativeStepKit</span><code>:7358</code></div>
-          <div class="target"><span>Android · Compose · nativestep-kit</span><code>:7359</code></div>
-        </div>
-      </div>
+      <p>iOS and Android share no code. They share a JSON protocol, one set of tests and the fixtures that stand in for the network.</p>
+    </div>
+    <div>
+<pre class="code"><code><span class="c">// spec/tests/auth/sign-in.test.ts</span>
+test("AC2: signing in opens the product list", async () =&gt; {
+  const app = await session({ fixtures: ["auth/ok", "catalog/four-items"] });
+  await app.precondition("Login");
+  await app.do("signIn", { email: "ada@example.com", password: "secret" });
+  await app.precondition("ProductList", (s) =&gt; s.items.length === 4);
+});</code></pre>
+      <ul class="targets">
+        <li><span class="ok">pass</span>Flutter reference <small>migration only</small></li>
+        <li><span class="ok">pass</span>iOS · SwiftUI <small>headless or simulator</small></li>
+        <li><span class="ok">pass</span>Android · Compose <small>headless or emulator</small></li>
+      </ul>
     </div>
   </section>
 
-  <section>
-    <div class="wrap">
+  <section class="sec">
+    <div>
       <h2>Six gates</h2>
-      <p class="sub">Agents work in small checkpoints. In a migration each one passes all six gates before it is committed. In a new app the tests and lint run at every checkpoint, and the device run, the reviews and your approval once per feature. Each result is written to the evidence, where <code>nativestep status</code> reads it.</p>
-      <div class="gates">
-        <div class="gate"><b>G0</b><span>Reference</span><small>Tests pass on the Flutter app, or every acceptance criterion has a test.</small></div>
-        <div class="gate"><b>G1</b><span>Behavior</span><small>The same tests pass on iOS and Android.</small></div>
-        <div class="gate"><b>G2</b><span>Lint</span><small><code>nativestep lint</code> finds no architecture violation.</small></div>
-        <div class="gate"><b>G3</b><span>UI review</span><small>Screenshots match the reference or the design.</small></div>
-        <div class="gate"><b>G4</b><span>Architecture</span><small>Isolated reviews approve.</small></div>
-        <div class="gate"><b>G5</b><span>Engineer</span><small>You review the code and the running app.</small></div>
+      <p>Work moves in small checkpoints. In a migration each one passes every gate before it is committed. In a new app the tests and lint run at every checkpoint, the rest once per feature.</p>
+    </div>
+    <table>
+      <tr><td class="m">G0</td><td>Reference</td><td>The tests pass on the Flutter app, or every acceptance criterion has a test.</td></tr>
+      <tr><td class="m">G1</td><td>Behavior</td><td>The same tests pass on iOS and Android.</td></tr>
+      <tr><td class="m">G2</td><td>Lint</td><td><code>nativestep lint</code> finds no architecture violation.</td></tr>
+      <tr><td class="m">G3</td><td>UI review</td><td>Screenshots of the same state match the reference or the design.</td></tr>
+      <tr><td class="m">G4</td><td>Architecture</td><td>Isolated reviews approve the code.</td></tr>
+      <tr><td class="m">G5</td><td>Engineer</td><td>You review the code and the running app.</td></tr>
+    </table>
+  </section>
+
+  <section class="sec">
+    <div>
+      <h2>One design system, or each platform's own</h2>
+      <p>Chosen once, when the project is created.</p>
+    </div>
+    <div>
+      <div class="modes">
+        <div>
+          <h3>shared <span>default</span></h3>
+          <p>One design system on both platforms. A migration carries the Flutter app's theme and shared widgets over as named tokens and components; a new app takes them from your designs. The same screen looks the same on iOS and Android.</p>
+        </div>
+        <div>
+          <h3>native <span>--design native</span></h3>
+          <p>Each platform draws with its own bars, controls, fonts and spacing. Texts, formatting, states and the brand and error colors still match.</p>
+        </div>
+      </div>
+      <p class="after"><a href="how.html#design">Compare the two on a screen</a></p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div>
+      <h2>What is in the box</h2>
+      <p>A CLI for the mechanical work and skills for the work that needs judgment.</p>
+    </div>
+    <div class="split">
+      <div>
+        <h3>The CLI</h3>
+        <table>
+          <tr><td class="m">init</td><td>Both native projects from the templates</td></tr>
+          <tr><td class="m">doctor</td><td>Checks the machine and the project</td></tr>
+          <tr><td class="m">test</td><td>Runs the behavior tests on each target</td></tr>
+          <tr><td class="m">session · ls · do</td><td>Drives a running app the way the tests do</td></tr>
+          <tr><td class="m">lint</td><td>Checks the architecture rules</td></tr>
+          <tr><td class="m">shot</td><td>Screenshots of a test's final state</td></tr>
+          <tr><td class="m">status · report</td><td>Progress, gate results and the next checkpoint</td></tr>
+          <tr><td class="m">scan · migrate finish</td><td>Reads a Flutter app; retires it at the end</td></tr>
+          <tr><td class="m">kits update</td><td>Keeps a project's kits current</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>The skills</h3>
+        <table>
+          <tr><td class="m">step-start</td><td>A new app: feature docs and both projects</td></tr>
+          <tr><td class="m">step-adopt · step-reference</td><td>A Flutter app: profile, screens, test binding</td></tr>
+          <tr><td class="m">step-plan</td><td>Features, their order and checkpoints</td></tr>
+          <tr><td class="m">step-feature</td><td>One feature through the gates</td></tr>
+          <tr><td class="m">step-test · step-screen</td><td>The tests, then each platform's screens</td></tr>
+          <tr><td class="m">step-ui-review · step-arch-review</td><td>The G3 and G4 reviews</td></tr>
+          <tr><td class="m">step-fix</td><td>A bug: a failing test first, then the fix</td></tr>
+        </table>
       </div>
     </div>
   </section>
 
-  <section>
-    <div class="wrap two">
-      <div>
-        <h2>The CLI</h2>
-        <p class="sub">The mechanical work. Plain text for people, <code>--json</code> for machines.</p>
-        <table>
-          <tr><td><code>init</code></td><td>Both native projects from the templates, with the kits</td></tr>
-          <tr><td><code>doctor</code></td><td>Checks the machine and the project</td></tr>
-          <tr><td><code>test</code></td><td>Runs the behavior tests on each target</td></tr>
-          <tr><td><code>session</code> · <code>ls</code> · <code>do</code></td><td>Drives a running app the way the tests do</td></tr>
-          <tr><td><code>lint</code></td><td>Checks the architecture rules</td></tr>
-          <tr><td><code>shot</code></td><td>Screenshots of a test's final state</td></tr>
-          <tr><td><code>status</code></td><td>Progress, gate results, tested criteria and the next checkpoint</td></tr>
-          <tr><td><code>report</code></td><td>One HTML page: features, steps, gates and decisions</td></tr>
-          <tr><td><code>scan</code> · <code>migrate finish</code></td><td>Reads a Flutter app; retires it when the migration is done</td></tr>
-          <tr><td><code>kits update</code></td><td>Keeps a project's kits current</td></tr>
-        </table>
-      </div>
-      <div>
-        <h2>The skills</h2>
-        <p class="sub">The work that needs judgment, as a Claude Code plugin.</p>
-        <table>
-          <tr><td><code>step-start</code></td><td>A new app: feature docs and both projects</td></tr>
-          <tr><td><code>step-adopt</code> · <code>step-reference</code></td><td>A Flutter app: profile, screens, test binding</td></tr>
-          <tr><td><code>step-plan</code></td><td>Features, order and checkpoints</td></tr>
-          <tr><td><code>step-feature</code></td><td>One feature, checkpoint by checkpoint, through the gates</td></tr>
-          <tr><td><code>step-test</code> · <code>step-screen</code></td><td>The tests, then each platform's screens</td></tr>
-          <tr><td><code>step-ui-review</code> · <code>step-arch-review</code></td><td>The G3 and G4 reviews</td></tr>
-          <tr><td><code>step-fix</code></td><td>A bug: a red test first, then the fix on both platforms</td></tr>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap">
+  <section class="sec">
+    <div>
       <h2>Documentation</h2>
-      <p class="sub">Few documents: the contract itself. Templates that compile and tests that must pass describe the rest.</p>
-      <div class="grid">
-        <a class="card" href="docs.html?doc=GUIDE"><h3>Guide</h3><p>Install, a first migration or a new app to its first checkpoint, the gates, and daily work. Start here.</p><span class="more">Read →</span></a>
-        <a class="card" href="docs.html?doc=ARCHITECTURE"><h3>Architecture</h3><p>The target native architecture and its numbered rules, R1 to R20, that lint and the reviews report against.</p><span class="more">Read →</span></a>
-        <a class="card" href="docs.html?doc=PROTOCOL"><h3>Protocol</h3><p>The JSON protocol every target speaks, and the fixture format.</p><span class="more">Read →</span></a>
-        <a class="card" href="docs.html?doc=COMPONENTS"><h3>Components</h3><p>The CLI, test SDK, kits, Flutter adapter, templates, skills, project files and gates.</p><span class="more">Read →</span></a>
-      </div>
+      <p>Four documents. Templates that compile and tests that must pass describe the rest.</p>
     </div>
+    <ul class="rows">
+      <li><h3>Guide</h3><p>Install, a first migration or a new app to its first checkpoint, the gates and daily work.</p><a class="go" href="docs.html?doc=GUIDE">Read</a></li>
+      <li><h3>Architecture</h3><p>The target native architecture and its numbered rules, R1 to R21, that lint and the reviews report against.</p><a class="go" href="docs.html?doc=ARCHITECTURE">Read</a></li>
+      <li><h3>Protocol</h3><p>The JSON protocol every target speaks, and the fixture format.</p><a class="go" href="docs.html?doc=PROTOCOL">Read</a></li>
+      <li><h3>Components</h3><p>The CLI, test SDK, kits, Flutter adapter, templates, skills, project files and gates.</p><a class="go" href="docs.html?doc=COMPONENTS">Read</a></li>
+    </ul>
   </section>
 
-  <section>
-    <div class="wrap status">
-      <p><strong>Status.</strong> Two Flutter apps were migrated autonomously with the skills: Basket (12/12 checkpoints) and a movie tracker (13/13), each passing the same tests on Flutter, iOS and Android. New apps start with <code>step-start</code>. Latest release: <a href="https://github.com/admcilgin/nativestep/releases/latest">GitHub releases</a>.</p>
-      <p>Adapted from Shopify's <a href="https://shopify.engineering/reflex">Reflex</a> and <a href="https://shopify.engineering/helix">Helix</a> posts.</p>
-    </div>
-  </section>
+  <div class="status">
+    <p>Two Flutter apps were migrated with the skills: Basket (12 of 12 checkpoints) and a movie tracker (13 of 13), each passing the same tests on Flutter, iOS and Android. The latest version is on <a href="https://github.com/admcilgin/nativestep/releases/latest">GitHub releases</a>.</p>
+    <p>Adapted from Shopify's <a href="https://shopify.engineering/reflex">Reflex</a> and <a href="https://shopify.engineering/helix">Helix</a> posts.</p>
+  </div>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>nativestep</span>
+    <span class="grow">nativestep · MIT</span>
     <a href="docs.html">Docs</a>
     <a href="https://github.com/admcilgin/nativestep">GitHub</a>
     <a href="https://github.com/admcilgin/nativestep/releases">Releases</a>

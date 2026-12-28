@@ -4,153 +4,195 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How it works · nativestep</title>
-<meta name="description" content="An animated walkthrough of nativestep: migrating a Flutter app, starting a new app, and developing a feature checkpoint by checkpoint through the six gates.">
+<meta name="description" content="Step through a nativestep migration, a new app and one feature: what you ask, what the agent runs, which files change, which gates pass, and what you decide.">
 <link rel="stylesheet" href="site/style.css">
 <style>
-  :root { --ok: #2f8a4f; --ok-soft: #e3f3e8; --bad: #c2412d; --bad-soft: #fbe7e3; --warn: #a86a00; --warn-soft: #fbf0d9; }
-  @media (prefers-color-scheme: dark) {
-    :root { --ok: #6fd08f; --ok-soft: #18291e; --bad: #f08672; --bad-soft: #301c18; --warn: #e9b44c; --warn-soft: #2e2615; }
-  }
+  .intro { padding: 64px 0 28px; }
+  .intro h1 { font-size: clamp(30px, 4.4vw, 44px); line-height: 1.1; letter-spacing: -0.03em; font-weight: 680; margin: 0 0 12px; }
+  .intro p { color: var(--muted); font-size: 18px; max-width: 62ch; margin: 0; }
+  .scenario-intro { color: var(--muted); max-width: 72ch; margin: 16px 0 28px; min-height: 3.2em; }
+  h2.part { font-size: 24px; letter-spacing: -0.02em; margin: 0 0 8px; }
 
-  .intro { padding: 56px 0 24px; }
-  .intro h1 { font-size: clamp(30px, 4.6vw, 44px); letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 14px; }
-  .intro p { color: var(--muted); font-size: 18px; max-width: 64ch; margin: 0; }
+  .player { display: grid; grid-template-columns: 232px minmax(0, 1fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .steps { list-style: none; margin: 0; padding: 10px; border-right: 1px solid var(--line); background: var(--bg-soft); }
+  .steps button { display: grid; grid-template-columns: 24px 1fr; gap: 0 8px; width: 100%; text-align: left; border: 0; background: transparent; padding: 10px; border-radius: 8px; cursor: pointer; }
+  .steps button:hover { background: var(--accent-soft); }
+  .steps .n { grid-row: span 2; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); display: grid; place-items: center; font: 12px var(--mono); color: var(--muted); margin-top: 1px; }
+  .steps .sk { font: 12.5px var(--mono); color: var(--muted); }
+  .steps .t { font-size: 14.5px; line-height: 1.35; }
+  .steps .done .n { background: var(--ok); border-color: var(--ok); color: var(--bg); }
+  .steps [aria-current] { background: var(--bg); box-shadow: 0 0 0 1px var(--line); }
+  .steps [aria-current] .n { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .steps [aria-current] .t { font-weight: 600; }
 
-  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 28px 0 8px; }
-  .tab { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: 8px 16px; font: 600 15px var(--sans); cursor: pointer; }
-  .tab:hover { border-color: var(--muted); }
-  .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
-  .scenario-intro { color: var(--muted); margin: 12px 0 24px; max-width: 72ch; }
+  .stage { padding: 24px; min-width: 0; }
+  .stage-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .stage-head h3 { font-size: 21px; letter-spacing: -0.015em; margin: 0; }
+  .chip { font: 13px var(--mono); color: var(--muted); }
+  .stage-text { color: var(--muted); margin: 6px 0 16px; max-width: 76ch; min-height: 3.2em; }
+  .say { display: flex; gap: 10px; align-items: baseline; margin: 0 0 16px; font-size: 15px; }
+  .say .who { font: 12.5px var(--mono); color: var(--muted); flex: none; }
+  .say .bubble { border-left: 2px solid var(--text); padding-left: 10px; }
 
-  .player { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; align-items: start; }
-
-  /* Step list */
-  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; position: sticky; top: 76px; }
-  .steps button { width: 100%; text-align: left; border: 1px solid transparent; background: none; color: var(--muted); border-radius: 10px; padding: 10px 12px; cursor: pointer; font: 15px/1.35 var(--sans); display: grid; grid-template-columns: 22px 1fr; gap: 2px 10px; }
-  .steps button:hover { background: var(--bg-soft); }
-  .steps .n { grid-row: span 2; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font: 600 12px var(--mono); }
-  .steps .sk { font: 600 13px var(--mono); color: var(--text); }
-  .steps .t { font-size: 14px; }
-  .steps .done .n { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-  .steps [aria-current="step"] { background: var(--card); border-color: var(--accent); color: var(--text); }
-  .steps [aria-current="step"] .n { background: var(--accent); border-color: var(--accent); color: var(--bg); }
-
-  /* Stage */
-  .stage { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; min-width: 0; }
-  .stage-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 6px; }
-  .chip { font: 600 13px var(--mono); color: var(--accent); background: var(--accent-soft); padding: 3px 9px; border-radius: 999px; }
-  .stage-head h2 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
-  .stage-text { color: var(--muted); margin: 0 0 16px; }
-  .say { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 16px; }
-  .say .who { flex: none; font: 600 12px var(--mono); color: var(--muted); background: var(--bg-soft); border-radius: 6px; padding: 3px 8px; margin-top: 2px; }
-  .say .bubble { background: var(--bg-soft); border-radius: 4px 12px 12px 12px; padding: 8px 12px; font-size: 15px; }
-
-  .panes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
-  .term { background: var(--term-bg); color: var(--term-text); border-radius: 10px; padding: 12px 14px; font: 13px/1.6 var(--mono); height: 300px; overflow: auto; }
-  .term .bar { display: flex; gap: 6px; margin-bottom: 8px; }
-  .term .bar i { width: 10px; height: 10px; border-radius: 50%; background: #3a3e44; }
-  .term div.l { white-space: pre-wrap; word-break: break-word; }
+  .panes { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 20px; }
+  .term { background: var(--term-bg); color: var(--term-text); border-radius: 8px; padding: 14px 16px; height: 330px; overflow-y: auto; font: 13px/1.65 var(--mono); }
+  .term .l { white-space: pre-wrap; word-break: break-word; }
+  .term .cmd-l { color: #fff; margin-top: 8px; }
+  .term .cmd-l:first-child { margin-top: 0; }
   .term .cmd-l::before { content: "$ "; color: #7d8187; }
-  .term .note { color: #9aa0a8; font-style: italic; }
-  .term .note::before { content: "› "; font-style: normal; }
-  .term .ok { color: #7fd69b; }
-  .term .bad { color: #f39a88; }
-  .term .warn { color: #f0c56b; }
-  .term .cursor { display: inline-block; width: 7px; height: 14px; background: var(--term-text); vertical-align: -2px; animation: blink 1s steps(1) infinite; }
+  .term .note { color: #8f949b; margin-top: 8px; }
+  .term .note::before { content: "# "; }
+  .term .ok { color: #6fcf9c; }
+  .term .bad { color: #f08a80; }
+  .term .warn { color: #e3b35a; }
+  .term .hint { color: #7d8187; margin-top: 8px; }
+  .term .hint::before { content: "$ "; }
+  .cursor { display: inline-block; width: 7px; height: 14px; background: currentColor; vertical-align: -2px; margin-left: 1px; animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
+  .fade { animation: fade 0.25s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(2px); } }
+  .preview { margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .preview .ph { font: 12.5px var(--mono); color: var(--muted); padding: 7px 12px; border-bottom: 1px solid var(--line); background: var(--bg-soft); }
+  .preview pre { margin: 0; padding: 12px; font-size: 12.5px; line-height: 1.55; overflow-x: auto; max-height: 190px; }
 
   .side { display: grid; gap: 16px; align-content: start; min-width: 0; }
-  .box-h { font: 600 12px var(--sans); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 8px; }
-  .tree { position: relative; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: 13px/1.7 var(--mono); max-height: 300px; overflow: auto; }
-  .tree .row { display: flex; gap: 8px; white-space: nowrap; border-radius: 4px; padding: 0 4px; transition: background .4s; }
-  .tree .name { overflow: hidden; text-overflow: ellipsis; }
-  .tree .dir .name { color: var(--muted); }
-  .tree .note { margin-left: auto; color: var(--muted); font-family: var(--sans); font-size: 12px; padding-left: 8px; }
-  .tree .new { background: var(--ok-soft); }
-  .tree .new .name { color: var(--ok); }
-  .tree .new .name::before { content: "+ "; }
-  .tree .mod { background: var(--warn-soft); }
-  .tree .mod .name { color: var(--warn); }
-  .tree .mod .name::before { content: "~ "; }
-  .tree .rm { background: var(--bad-soft); }
-  .tree .rm .name { color: var(--bad); text-decoration: line-through; }
-  .tree .empty { color: var(--muted); font-family: var(--sans); }
-
-  .targets { display: grid; gap: 6px; }
-  .tg { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: 14px; transition: border-color .3s, background .3s, opacity .3s; }
+  .box-h { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+  .targets, .tree { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .tg { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: 7px 10px; font-size: 14px; cursor: pointer; }
+  .tg:last-child { border-bottom: 0; }
   .tg code { margin-left: auto; color: var(--muted); font-size: 12px; }
-  .tg .st { font: 600 11px var(--mono); text-transform: uppercase; color: var(--muted); min-width: 44px; text-align: right; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); flex: none; }
-  .tg[data-s="off"] { opacity: .45; border-style: dashed; }
-  .tg[data-s="run"] .dot, .gate[data-s="run"] { animation: pulse 0.9s ease-in-out infinite; }
-  .tg[data-s="run"] .dot { background: var(--accent); }
-  .tg[data-s="pass"] { border-color: var(--ok); background: var(--ok-soft); }
+  .tg .st { font: 12px var(--mono); color: var(--muted); min-width: 52px; text-align: right; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); flex: none; }
+  .tg[data-s="off"] { color: var(--muted); }
+  .tg[data-s="idle"] .dot { background: var(--muted); }
+  .tg[data-s="run"] .dot { background: var(--warn); animation: blink 0.8s steps(1) infinite; }
+  .tg[data-s="run"] .st { color: var(--warn); }
   .tg[data-s="pass"] .dot { background: var(--ok); }
   .tg[data-s="pass"] .st { color: var(--ok); }
-  .tg[data-s="fail"] { border-color: var(--bad); background: var(--bad-soft); }
-  .tg[data-s="fail"] .dot { background: var(--bad); }
-  .tg[data-s="fail"] .st { color: var(--bad); }
-  @keyframes pulse { 50% { opacity: .35; } }
-
-  .gates { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-  .gate { border: 1px solid var(--line); border-radius: 8px; padding: 6px 4px; text-align: center; transition: border-color .3s, background .3s; }
+  .gates { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .gate { border: 1px solid var(--line); border-radius: 8px; background: transparent; padding: 6px 2px; text-align: center; cursor: pointer; }
   .gate b { display: block; font: 600 13px var(--mono); }
-  .gate small { display: block; font-size: 11px; color: var(--muted); line-height: 1.3; }
-  .gate[data-s="run"] { border-color: var(--accent); }
-  .gate[data-s="pass"] { border-color: var(--ok); background: var(--ok-soft); }
-  .gate[data-s="pass"] b { color: var(--ok); }
-  .gate[data-s="pend"] { border-color: var(--warn); background: var(--warn-soft); }
-  .gate[data-s="pend"] b { color: var(--warn); }
-  .gate[data-s="fail"] { border-color: var(--bad); background: var(--bad-soft); }
-  .gate[data-s="fail"] b { color: var(--bad); }
+  .gate small { display: block; font-size: 10.5px; letter-spacing: -0.01em; color: var(--muted); overflow: hidden; }
+  .gate[data-s="run"] { border-color: var(--warn); color: var(--warn); }
+  .gate[data-s="pend"] { border-color: var(--warn); border-style: dashed; color: var(--warn); }
+  .gate[data-s="pass"] { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); color: var(--ok); }
+  .gate[data-s="fail"] { border-color: var(--bad); color: var(--bad); }
+  .tg:hover, .gate:hover, .tree .row:hover { background: var(--bg-soft); }
+  .side [aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--text); }
+  .tree { max-height: 190px; overflow-y: auto; font: 12.5px/1.5 var(--mono); padding: 4px 0; }
+  .tree .row { display: flex; gap: 8px; width: 100%; text-align: left; border: 0; background: transparent; padding: 2px 10px 2px 0; cursor: pointer; }
+  .tree .dir .name { color: var(--muted); }
+  .tree .note { margin-left: auto; color: var(--muted); font-family: var(--sans); font-size: 12px; white-space: nowrap; }
+  .tree .new { background: color-mix(in srgb, var(--ok) 12%, transparent); }
+  .tree .new .name { color: var(--ok); }
+  .tree .new .name::before { content: "+ "; }
+  .tree .mod { background: color-mix(in srgb, var(--warn) 12%, transparent); }
+  .tree .mod .name::before { content: "~ "; }
+  .tree .rm .name { color: var(--bad); text-decoration: line-through; }
+  .tree .empty { padding: 6px 10px; color: var(--muted); font-family: var(--sans); }
 
-  .preview { margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  .preview .ph { font: 600 12px var(--mono); color: var(--muted); background: var(--bg-soft); padding: 6px 12px; border-bottom: 1px solid var(--line); }
-  .preview pre { margin: 0; padding: 12px; overflow-x: auto; font-size: 12.5px; line-height: 1.55; background: var(--code-bg); }
-  .fade { animation: fade .5s ease both; }
-  @keyframes fade { from { opacity: 0; transform: translateY(4px); } }
+  .inspect { margin-top: 16px; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 14.5px; min-height: 76px; }
+  .inspect b { display: block; margin-bottom: 2px; }
+  .inspect b code { font-weight: 400; color: var(--muted); margin-left: 6px; }
+  .inspect p { margin: 0; color: var(--muted); }
+  .inspect p + p { margin-top: 4px; }
+  .decide { margin-top: 12px; border-left: 2px solid var(--text); padding: 2px 0 2px 12px; font-size: 15px; }
+  .decide b { display: block; font-size: 13px; color: var(--muted); font-weight: 600; }
 
-  .decide { margin-top: 16px; display: flex; gap: 10px; align-items: flex-start; border-left: 3px solid var(--warn); background: var(--warn-soft); border-radius: 0 8px 8px 0; padding: 10px 12px; font-size: 15px; }
-  .decide b { flex: none; color: var(--warn); }
-
-  .controls { display: flex; align-items: center; gap: 8px; margin-top: 18px; }
-  .controls button { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 8px; padding: 7px 14px; font: 600 14px var(--sans); cursor: pointer; }
-  .controls button:hover:not(:disabled) { border-color: var(--muted); }
-  .controls button:disabled { opacity: .4; cursor: default; }
-  .controls #play { background: var(--accent); border-color: var(--accent); color: var(--bg); min-width: 92px; }
-  .progress { flex: 1; height: 4px; background: var(--line); border-radius: 4px; overflow: hidden; }
-  .progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .4s; }
-  .controls .count { font: 13px var(--mono); color: var(--muted); }
-
-  .footnote { color: var(--muted); font-size: 14px; margin-top: 20px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .controls .btn { padding: 7px 14px; font-size: 14.5px; }
+  .controls #run { min-width: 108px; }
+  .ticks { display: flex; gap: 4px; flex: 1; min-width: 120px; margin: 0 8px; }
+  .ticks button { flex: 1; height: 18px; border: 0; padding: 7px 0; background: transparent; cursor: pointer; }
+  .ticks button::before { content: ""; display: block; height: 4px; border-radius: 2px; background: var(--line); }
+  .ticks button.on::before { background: var(--text); }
+  .ticks button:hover::before { background: var(--muted); }
+  .count { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .keys { width: 100%; font-size: 13px; color: var(--muted); margin: 0; }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 12px; background: var(--bg-soft); }
+  .footnote { color: var(--muted); font-size: 14px; margin: 16px 0 0; }
 
   @media (max-width: 900px) {
-    .player { grid-template-columns: minmax(0, 1fr); }
-    .steps { position: static; display: flex; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
-    .steps li { flex: none; }
-    .steps button { width: auto; grid-template-columns: 22px auto; }
-    .steps .t { display: none; }
-    .panes { grid-template-columns: minmax(0, 1fr); }
+    .player { grid-template-columns: 1fr; }
+    .steps { display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); gap: 4px; }
+    .steps li { flex: none; width: 190px; }
+    .panes { grid-template-columns: 1fr; }
+    .stage { padding: 18px; }
     .term { height: 260px; }
   }
-  @media (max-width: 560px) {
-    .stage { padding: 16px; }
-    .gates { grid-template-columns: repeat(3, 1fr); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .fade, .cursor, .tg[data-s="run"] .dot, .gate[data-s="run"] { animation: none; }
-  }
+
+  /* Design modes */
+  #design { margin-top: 88px; padding-top: 56px; border-top: 1px solid var(--line); }
+  #design > p { color: var(--muted); max-width: 72ch; margin: 0 0 24px; }
+  .demo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 40px; align-items: start; margin-top: 28px; }
+  .phones { display: flex; gap: 20px; flex-wrap: wrap; }
+  .phones figure { margin: 0; }
+  .phones figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; text-align: center; }
+  .phone { --p: #0b7a5f; width: 232px; height: 452px; border: 1px solid #c9c9c4; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; background: #f5f3ee; color: #17181a; font-size: 13px; line-height: 1.35; box-shadow: 0 1px 2px rgb(0 0 0 / 0.06); }
+  .phone * { transition: all 0.25s ease; }
+  .phone .sb { display: flex; justify-content: space-between; padding: 9px 20px 4px; font-size: 11px; font-weight: 600; }
+  .phone.android .sb { padding: 8px 16px 4px; font-weight: 500; }
+  .phone .bar { padding: 10px 16px 12px; }
+  .phone .bar b { font-size: 19px; letter-spacing: -0.01em; }
+  .phone .body { flex: 1; padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+  .phone .item { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 14px; padding: 10px 12px; }
+  .phone .item i { width: 34px; height: 34px; border-radius: 9px; background: #e7e3da; flex: none; }
+  .phone .item div { flex: 1; min-width: 0; }
+  .phone .item b { display: block; font-weight: 600; white-space: nowrap; }
+  .phone .item small { color: #6b6e73; font-size: 11.5px; }
+  .phone .item span { font-weight: 600; }
+  .phone .item.out small { color: #c2372b; }
+  .phone .cta { margin-top: auto; margin-bottom: 12px; border: 0; background: var(--p); color: #fff; font: 600 14px var(--sans); padding: 12px; border-radius: 14px; }
+  .phone .tabs { display: flex; justify-content: space-around; padding: 9px 0 14px; background: #fff; border-top: 1px solid #e7e3da; font-size: 11.5px; color: #6b6e73; }
+  .phone .tabs span { padding: 3px 10px; border-radius: 999px; }
+  .phone .tabs .on { color: var(--p); font-weight: 600; }
+
+  /* native: each platform's own look */
+  [data-mode="native"] .ios { background: #f2f2f7; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+  [data-mode="native"] .ios .bar { padding: 22px 16px 8px; }
+  [data-mode="native"] .ios .bar b { font-size: 28px; letter-spacing: -0.02em; }
+  [data-mode="native"] .ios .body { gap: 0; }
+  [data-mode="native"] .ios .item { border-radius: 0; border-bottom: 1px solid #e3e3e8; padding: 9px 12px; }
+  [data-mode="native"] .ios .item:first-child { border-radius: 10px 10px 0 0; }
+  [data-mode="native"] .ios .item:nth-child(3) { border-radius: 0 0 10px 10px; border-bottom: 0; }
+  [data-mode="native"] .ios .item i { border-radius: 7px; }
+  [data-mode="native"] .ios .item span::after { content: " ›"; color: #c4c4c9; font-weight: 400; }
+  [data-mode="native"] .ios .cta { border-radius: 12px; font-size: 15px; }
+  [data-mode="native"] .ios .tabs { background: rgb(249 249 249 / 0.94); border-top-color: #d8d8dc; }
+  [data-mode="native"] .android { background: #f4faf6; font-family: Roboto, "Segoe UI", sans-serif; }
+  [data-mode="native"] .android .bar { padding: 14px 16px; }
+  [data-mode="native"] .android .bar b { font-size: 20px; font-weight: 400; letter-spacing: 0; }
+  [data-mode="native"] .android .body { gap: 0; padding: 0; }
+  [data-mode="native"] .android .item { background: transparent; border-radius: 0; border-bottom: 1px solid #dbe5df; padding: 12px 16px; }
+  [data-mode="native"] .android .item i { border-radius: 50%; background: #cfe6dc; }
+  [data-mode="native"] .android .item b { font-weight: 500; }
+  [data-mode="native"] .android .cta { margin: auto 16px 14px; border-radius: 999px; padding: 11px; font-weight: 500; }
+  [data-mode="native"] .android .tabs { background: #e9f1ec; border-top: 0; padding: 10px 0 14px; }
+  [data-mode="native"] .android .tabs .on { background: #cfe6dc; color: #0a3b2e; padding: 3px 16px; }
+
+  /* A token picked in shared mode is outlined where both platforms use it. */
+  [data-hl="primary"] :is(.cta, .tabs .on), [data-hl="surface"] .item, [data-hl="title"] .bar b,
+  [data-hl="radius"] :is(.item, .cta), [data-hl="space"] .body { outline: 2px solid #e5397a; outline-offset: 2px; }
+
+  .legend h3 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+  .legend p { margin: 0 0 20px; max-width: 52ch; }
+  .tokens { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 20px; }
+  .tokens button { border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 3px 9px; font: 13px var(--mono); cursor: pointer; }
+  .tokens button:hover, .tokens button[aria-pressed="true"] { border-color: var(--text); }
+  .tokens button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+  @media (max-width: 900px) { .demo { grid-template-columns: 1fr; gap: 28px; } }
+  @media (prefers-reduced-motion: reduce) { .phone *, .fade, .cursor { transition: none; animation: none; } }
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="./"><span class="brand-mark">ns</span>nativestep</a>
+    <a class="brand" href="./"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8" y="8" width="11" height="11" rx="2.5" fill="currentColor"/></svg>nativestep</a>
     <nav>
       <a href="how.html" aria-current="page">How it works</a>
-      <a href="docs.html?doc=GUIDE">Guide</a>
       <a href="docs.html">Docs</a>
-      <a class="wide" href="https://github.com/admcilgin/nativestep">GitHub</a>
+      <a class="wide" href="https://github.com/admcilgin/nativestep/releases">Releases</a>
+      <a href="https://github.com/admcilgin/nativestep">GitHub</a>
     </nav>
   </div>
 </header>
@@ -158,59 +200,76 @@
 <main class="wrap">
   <div class="intro">
     <h1>How nativestep works</h1>
-    <p>Three walkthroughs: migrating a Flutter app, starting a new app, and building one feature through the six gates. Each step shows what you ask, what the agent runs, which files change, and what you decide.</p>
+    <p>Run a migration, a new app or one feature yourself, a command at a time. Select any target, gate or file to see what it is.</p>
   </div>
 
-  <div class="tabs" role="tablist" aria-label="Walkthrough">
-    <button class="tab" role="tab" data-s="migrate">Migrate a Flutter app</button>
-    <button class="tab" role="tab" data-s="new">Start a new app</button>
-    <button class="tab" role="tab" data-s="feature">Build a feature</button>
+  <div class="seg" role="tablist" aria-label="Walkthrough">
+    <button role="tab" data-s="migrate">Migrate a Flutter app</button>
+    <button role="tab" data-s="new">Start a new app</button>
+    <button role="tab" data-s="feature">Build a feature</button>
   </div>
   <p class="scenario-intro" id="sintro"></p>
 
   <div class="player">
     <ol class="steps" id="steps"></ol>
-    <div class="stage" role="tabpanel" aria-live="polite">
-      <div class="stage-head"><span class="chip" id="skill"></span><h2 id="stitle"></h2></div>
+    <div class="stage">
+      <div class="stage-head"><h3 id="stitle"></h3><span class="chip" id="skill"></span></div>
       <p class="stage-text" id="stext"></p>
-      <div class="say" id="say"><span class="who">you</span><span class="bubble" id="saytext"></span></div>
+      <div class="say"><span class="who">you ask</span><span class="bubble" id="saytext"></span></div>
       <div class="panes">
         <div>
-          <div class="term" id="term" aria-label="Terminal"></div>
+          <div class="term" id="term" aria-label="Terminal" aria-live="polite"></div>
           <div id="preview"></div>
+          <div class="decide" id="decide"><b>You decide</b><span id="decidetext"></span></div>
         </div>
-        <div class="side">
-          <div>
-            <p class="box-h">Targets</p>
-            <div class="targets" id="targets"></div>
+        <div>
+          <div class="side" id="side">
+            <div>
+              <p class="box-h">Targets</p>
+              <div class="targets" id="targets"></div>
+            </div>
+            <div>
+              <p class="box-h">Checkpoint gates</p>
+              <div class="gates" id="gates"></div>
+            </div>
+            <div>
+              <p class="box-h">Files</p>
+              <div class="tree" id="tree"></div>
+            </div>
           </div>
-          <div>
-            <p class="box-h">Checkpoint gates</p>
-            <div class="gates" id="gates"></div>
-          </div>
-          <div>
-            <p class="box-h">Files</p>
-            <div class="tree" id="tree"></div>
-          </div>
+          <div class="inspect" id="inspect" aria-live="polite"></div>
         </div>
       </div>
-      <div class="decide" id="decide"><b>You decide</b><span id="decidetext"></span></div>
       <div class="controls">
-        <button id="prev" aria-label="Previous step">←</button>
-        <button id="play">Pause</button>
-        <button id="next" aria-label="Next step">→</button>
-        <div class="progress"><i id="bar"></i></div>
+        <button class="btn" id="back">Back</button>
+        <button class="btn primary" id="run">Run</button>
+        <button class="btn" id="play">Play all</button>
+        <div class="ticks" id="ticks" aria-label="Commands in this step"></div>
         <span class="count" id="count"></span>
+        <p class="keys"><kbd>→</kbd> or <kbd>Space</kbd> runs the next command, <kbd>←</kbd> goes back.</p>
       </div>
     </div>
   </div>
 
-  <p class="footnote">Command output is shortened for the walkthrough. The full flows are in the <a href="docs.html?doc=GUIDE">guide</a>: <a href="docs.html?doc=GUIDE#3-start-migrate-a-flutter-app">migration</a>, <a href="docs.html?doc=GUIDE#4-start-a-new-app">new app</a>, <a href="docs.html?doc=GUIDE#5-the-gates">gates</a> and <a href="docs.html?doc=GUIDE#7-daily-work">daily work</a>.</p>
+  <p class="footnote">Command output is shortened. The full flows are in the <a href="docs.html?doc=GUIDE">guide</a>: <a href="docs.html?doc=GUIDE#3-start-migrate-a-flutter-app">migration</a>, <a href="docs.html?doc=GUIDE#4-start-a-new-app">new app</a>, <a href="docs.html?doc=GUIDE#5-the-gates">gates</a> and <a href="docs.html?doc=GUIDE#7-daily-work">daily work</a>.</p>
+
+  <section id="design">
+    <h2 class="part">One design system, or each platform's own</h2>
+    <p>A project is created in one of two design modes. Switch between them to see the same screen on both platforms, and what the UI review (G3) then compares.</p>
+    <div class="seg" role="tablist" aria-label="Design mode">
+      <button role="tab" data-mode="shared">shared · default</button>
+      <button role="tab" data-mode="native">native</button>
+    </div>
+    <div class="demo">
+      <div class="phones" id="phones" data-mode="shared"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <span>nativestep</span>
+    <span class="grow">nativestep · MIT</span>
     <a href="docs.html">Docs</a>
     <a href="https://github.com/admcilgin/nativestep">GitHub</a>
     <a href="https://github.com/admcilgin/nativestep/releases">Releases</a>
@@ -257,13 +316,14 @@ const SCENARIOS = {
         skill: "step-adopt", title: "Adopt the Flutter app",
         text: "Creates the native project next to the Flutter one, scans the Flutter code, and writes the profile and the screen list.",
         say: "Start a nativestep migration of ./my_app",
-        decide: "The app name, bundle id, package and location, asked up front. Then you approve the profile, its Decision: lines first.",
+        decide: "The app name, bundle id, package, location and design mode, asked up front. Then you approve the profile and the design system, the Decision: lines first.",
         lines: [
           ["$ nativestep init ../my_app_native --app MyApp --ios-bundle-id com.example.myapp --android-package com.example.myapp", { add: [["my_app_native/", "native project"], ["my_app_native/ios/", "SwiftUI"], ["my_app_native/android/", "Compose"], "my_app_native/spec/"], t: { ios: "idle", android: "idle" } }],
           ["✓ both projects created from the templates, with the kits"],
           ["$ nativestep scan ../my_app"],
           ["# reads screens, routes and service calls"],
           ["# writes the profile: screens, services, error codes, decisions", { add: [["my_app_native/spec/profile.md", "profile"]] }],
+          ["# writes the design system from the Flutter theme and shared widgets", { add: [["my_app_native/docs/design/system.md", "tokens, components"]] }],
           ["# writes the screen list", { add: [["my_app_native/spec/inventory.json", "screens"]] }],
           ["… waiting for your approval of the profile"],
         ],
@@ -334,7 +394,7 @@ const SCENARIOS = {
         skill: "step-start", title: "Describe the app",
         text: "Asks what the app is for and what ships first, creates both native projects, and writes the first two feature docs: screens, service calls and numbered acceptance criteria. Later features get their doc when their turn comes.",
         say: "Start a new nativestep app for a habit tracker",
-        decide: "The app name, bundle id, package and location; what the app is for and what ships first. Then approve the two docs, their Decision: lines first.",
+        decide: "The app name, bundle id, package, location and design mode; what the app is for and what ships first. Then approve the two docs and the design system, the Decision: lines first.",
         preview: ["docs/features/habits.md", `## Acceptance criteria
 
 - AC1: The list shows today's habits; done ones are checked.
@@ -347,6 +407,7 @@ const SCENARIOS = {
           ["$ nativestep init ./habits --app Habits --ios-bundle-id com.example.habits --android-package com.example.habits", { add: [["habits/", "new app"], ["habits/ios/", "SwiftUI"], ["habits/android/", "Compose"], "habits/spec/"], t: { ios: "idle", android: "idle" } }],
           ["✓ both projects created from the templates, with the kits"],
           ["# a doc for the shell and for the first feature", { add: [["habits/docs/features/foundation.md", "shell, tabs"], ["habits/docs/features/habits.md", "AC1–AC4"], ["habits/docs/features/README.md", "next: reminders"]] }],
+          ["# the design system, from your designs or proposed", { add: [["habits/docs/design/system.md", "tokens, components"]] }],
           ["# optional: your design exports, named by state", { add: [["habits/docs/design/habits/", "G3 compares"]] }],
           ["# the screen list", { add: [["habits/spec/inventory.json", "screens"]] }],
           ["… waiting for your approval of the two docs"],
@@ -535,9 +596,55 @@ const SCENARIOS = {
   },
 };
 
+// What the inspector says about a gate, a target or a file.
+const GATE_INFO = [
+  ["Reference", "New tests run on the Flutter app first and must pass there. Without a reference, every acceptance criterion needs a test that names it.", "nativestep test --target flutter"],
+  ["Behavior", "The same test files pass on iOS and Android.", "nativestep test --target ios,android"],
+  ["Lint", "No violation of the architecture rules a machine can check.", "nativestep lint"],
+  ["UI review", "Screenshots of the same state show no blocking difference from the reference: the Flutter app or the design. In shared design the two platforms must also match each other.", "nativestep shot, then step-ui-review"],
+  ["Architecture", "Isolated reviews of the diff approve it against the numbered rules: two in a migration, one per feature in a new app.", "step-arch-review"],
+  ["Engineer", "You review the code and the running app, and approve. Your feedback is kept for the next checkpoint.", "you"],
+];
+const GATE_STATE = { idle: "not run yet", run: "running", pend: "waiting for you", pass: "passed", fail: "failed" };
+const TARGET_INFO = {
+  flutter: "The Flutter app as a debug build on the iOS simulator, with the protocol server on. It answers the tests first, and is retired when the migration is finished.",
+  ios: "The SwiftUI app. Its Core runs headless as a macOS executable for the tests, or inside the app on the simulator.",
+  android: "The Compose app. Its Core runs headless on the JVM for the tests, or inside the app on the emulator.",
+};
+const TARGET_STATE = { off: "not used in this walkthrough", idle: "idle", run: "running tests", pass: "tests pass", fail: "tests fail" };
+const FILE_INFO = [
+  [/spec\/tests\//, "Behavior tests in TypeScript. One file drives every target over the protocol."],
+  [/spec\/fixtures\//, "Canned service responses that stand in for the network in a test session."],
+  [/spec\/evidence\//, "Each gate's result for a checkpoint: test output, shots, review verdicts."],
+  [/spec\/adapters\/flutter\//, "The binding that exposes each Flutter screen's state and actions to the tests."],
+  [/profile\.md$/, "How the Flutter app works and how it maps to the target. You approve it."],
+  [/inventory\.json$/, "Screens, features, checkpoints and their status. nativestep status reads it."],
+  [/design\/system\.md$/, "The design system in shared design: named tokens and components that both platforms implement."],
+  [/docs\/design\//, "Design exports, named after the state they show. G3 compares the shots with them."],
+  [/docs\/features\//, "A feature doc: screens and their states, service calls, numbered acceptance criteria."],
+  [/report\.html$/, "One page with the features, their gates, the shots G3 compared and the decisions."],
+  [/\/ios\//, "The SwiftUI project: Core without any UI framework, and the app with views and real services."],
+  [/\/android\//, "The Compose project: core as a pure JVM module, the app, and the test host."],
+  [/\/spec\/$/, "The behavior contract: tests, fixtures, inventory and evidence."],
+  [/main\.dart$/, "The only change the Flutter app gets: two marked lines that start the protocol server in debug."],
+];
+
 const $ = (id) => document.getElementById(id);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let scenario = "migrate", index = 0, playing = !reduce, run = 0, timer = null;
+// shown: how many commands of the current step have run. once: stop playing when the step ends.
+let scenario = "migrate", index = 0, shown = 0, playing = false, once = false, run = 0, timer = null, picked = null, live = null;
+
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+
+// A command or agent note, with the output lines that follow it.
+function groups(step) {
+  const out = [];
+  for (const line of step.lines) {
+    if (!out.length || /^[$#] /.test(line[0])) out.push([]);
+    out[out.length - 1].push(line);
+  }
+  return out;
+}
 
 function initialState(sc) {
   const files = new Map();
@@ -569,16 +676,19 @@ function stateAt(sc, i) {
   return st;
 }
 
+const pressed = (kind, key) => (picked && picked.kind === kind && picked.key === key ? "true" : "false");
+
 function renderTree(st) {
   const root = { kids: new Map() };
   for (const [path, info] of st.files) {
     const parts = path.replace(/\/$/, "").split("/");
     let node = root;
     parts.forEach((name, i) => {
-      if (!node.kids.has(name)) node.kids.set(name, { kids: new Map(), dir: i < parts.length - 1 });
+      if (!node.kids.has(name)) node.kids.set(name, { kids: new Map(), dir: i < parts.length - 1, path: parts.slice(0, i + 1).join("/") + "/" });
       node = node.kids.get(name);
     });
     node.info = info;
+    node.path = path;
     if (path.endsWith("/")) node.dir = true;
   }
   const rows = [];
@@ -586,7 +696,7 @@ function renderTree(st) {
     for (const [name, n] of node.kids) {
       const dir = n.dir || n.kids.size > 0;
       const cls = ["row", dir ? "dir" : "", n.info?.mark || ""].join(" ");
-      rows.push(`<div class="${cls}" style="padding-left:${depth * 14 + 4}px"><span class="name">${esc(name)}${dir ? "/" : ""}</span>${n.info?.note ? `<span class="note">${esc(n.info.note)}</span>` : ""}</div>`);
+      rows.push(`<button class="${cls}" data-kind="file" data-key="${esc(n.path)}" aria-pressed="${pressed("file", n.path)}" style="padding-left:${depth * 14 + 10}px"><span class="name">${esc(name)}${dir ? "/" : ""}</span>${n.info?.note ? `<span class="note">${esc(n.info.note)}</span>` : ""}</button>`);
       walk(n, depth + 1);
     }
   })(root, 0);
@@ -598,12 +708,27 @@ function renderTree(st) {
 function renderRig(st) {
   const label = { off: "not used", idle: "", run: "running", pass: "pass", fail: "fail" };
   $("targets").innerHTML = TARGETS.map(([k, name, port]) =>
-    `<div class="tg" data-s="${st.t[k]}"><span class="dot"></span><span>${name}</span><code>${port}</code><span class="st">${label[st.t[k]]}</span></div>`).join("");
+    `<button class="tg" data-kind="target" data-key="${k}" data-s="${st.t[k]}" aria-pressed="${pressed("target", k)}"><span class="dot"></span><span>${name}</span><code>${port}</code><span class="st">${label[st.t[k]]}</span></button>`).join("");
   $("gates").innerHTML = GATES.map(([g, name], i) =>
-    `<div class="gate" data-s="${st.g[i]}" title="${g}: ${name}"><b>${g}</b><small>${name}</small></div>`).join("");
+    `<button class="gate" data-kind="gate" data-key="${i}" data-s="${st.g[i]}" aria-pressed="${pressed("gate", String(i))}" aria-label="${g} ${name}: ${GATE_STATE[st.g[i]]}"><b>${g}</b><small>${name}</small></button>`).join("");
 }
 
-function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+function renderInspect() {
+  const box = $("inspect");
+  if (!picked || !live) { box.innerHTML = `<p>Select a target, a gate or a file to see what it is.</p>`; return; }
+  const { kind, key } = picked;
+  if (kind === "gate") {
+    const [name, text, by] = GATE_INFO[key];
+    box.innerHTML = `<b>${GATES[key][0]} · ${name}<code>${GATE_STATE[live.g[key]]}</code></b><p>${esc(text)}</p><p>Run by: <code>${esc(by)}</code></p>`;
+  } else if (kind === "target") {
+    const [, name, port] = TARGETS.find(([k]) => k === key);
+    box.innerHTML = `<b>${name}<code>${port} · ${TARGET_STATE[live.t[key]]}</code></b><p>${esc(TARGET_INFO[key])}</p>`;
+  } else {
+    const info = live.files.get(key) || live.files.get(key.replace(/\/$/, ""));
+    const text = FILE_INFO.find(([re]) => re.test(key))?.[1] || (key.endsWith("/") ? "A folder of the project." : "A file of the project.");
+    box.innerHTML = `<b>${esc(key.split("/").filter(Boolean).pop())}${info?.note ? `<code>${esc(info.note)}</code>` : ""}</b><p>${esc(text)}</p><p><code>${esc(key)}</code></p>`;
+  }
+}
 
 function lineEl(text) {
   const el = document.createElement("div");
@@ -618,15 +743,18 @@ function lineEl(text) {
 
 const wait = (ms, id) => new Promise((res) => setTimeout(() => res(id === run), ms));
 
-async function show(i, animate) {
+// Draws step i with its first n commands run; the last of them is typed out when animate is set.
+async function show(i, n, animate) {
   const id = ++run;
   clearTimeout(timer);
-  const sc = SCENARIOS[scenario], step = sc.steps[index = i];
-  const st = stateAt(sc, i);
+  const sc = SCENARIOS[scenario], step = sc.steps[i], gs = groups(step);
+  index = i; shown = n = Math.max(0, Math.min(n, gs.length));
+  const st = live = stateAt(sc, i);
+  const done = n === gs.length, last = i === sc.steps.length - 1;
 
   [...$("steps").children].forEach((li, j) => {
     const b = li.firstChild;
-    b.classList.toggle("done", j < i);
+    b.classList.toggle("done", j < i || (j === i && done));
     if (j === i) { b.setAttribute("aria-current", "step"); $("steps").scrollLeft = li.offsetLeft - 16; }
     else b.removeAttribute("aria-current");
   });
@@ -635,80 +763,161 @@ async function show(i, animate) {
   $("stext").textContent = step.text;
   $("saytext").textContent = step.say;
   $("decidetext").textContent = step.decide;
-  $("decide").style.visibility = animate ? "hidden" : "visible";
-  $("preview").innerHTML = "";
-  $("count").textContent = `${i + 1} / ${sc.steps.length}`;
-  $("bar").style.width = `${((i + 1) / sc.steps.length) * 100}%`;
-  $("prev").disabled = i === 0;
-  $("next").disabled = i === sc.steps.length - 1;
-  renderTree(st); renderRig(st);
+  $("count").textContent = `Step ${i + 1} of ${sc.steps.length}`;
+  $("back").disabled = i === 0 && n === 0;
+  $("run").textContent = !done ? (n === 0 ? "Run" : "Run next") : last ? "Start over" : "Next step";
+  $("ticks").innerHTML = gs.map((_, k) => `<button data-k="${k}" class="${k < n ? "on" : ""}" aria-label="Command ${k + 1} of ${gs.length}"></button>`).join("");
 
   const term = $("term");
-  term.innerHTML = `<div class="bar"><i></i><i></i><i></i></div>`;
-  const showPreview = () => { if (step.preview) $("preview").innerHTML = `<div class="preview fade"><div class="ph">${esc(step.preview[0])}</div><pre><code>${esc(step.preview[1])}</code></pre></div>`; };
-  if (!animate) showPreview();
-
-  for (const [n, [raw, fx]] of step.lines.entries()) {
-    const [el, text] = lineEl(raw);
-    term.appendChild(el);
-    if (animate) {
-      if (el.classList.contains("cmd-l")) {
-        const cur = document.createElement("span"); cur.className = "cursor";
-        for (let c = 1; c <= text.length; c += 3) { el.textContent = text.slice(0, c); el.appendChild(cur); term.scrollTop = term.scrollHeight; if (!(await wait(16, id))) return; }
-        el.textContent = text;
-        if (!(await wait(320, id))) return;
-      } else {
-        el.textContent = text; el.classList.add("fade");
-        if (!(await wait(n === 0 ? 300 : 520, id))) return;
-      }
-      if (n === 1) showPreview();
-    } else el.textContent = text;
-    apply(st, fx);
+  term.innerHTML = "";
+  const preview = () => { $("preview").innerHTML = step.preview && shown >= Math.min(2, gs.length) ? `<div class="preview"><div class="ph">${esc(step.preview[0])}</div><pre><code>${esc(step.preview[1])}</code></pre></div>` : ""; };
+  const finish = () => {
+    preview();
+    $("decide").style.visibility = done ? "visible" : "hidden";
+    if (!done) term.insertAdjacentHTML("beforeend", `<div class="l hint"><span class="cursor"></span></div>`);
     term.scrollTop = term.scrollHeight;
-    if (animate && fx) { renderTree(st); renderRig(st); }
-  }
-  if (!animate) { renderTree(st); renderRig(st); }
-  showPreview();
-  $("decide").style.visibility = "visible";
-  if (animate) $("decide").classList.add("fade");
+    renderTree(st); renderRig(st); renderInspect();
+  };
+  $("decide").style.visibility = "hidden";
 
-  if (playing && id === run) {
-    if (i < sc.steps.length - 1) timer = setTimeout(() => show(i + 1, true), 2800);
-    else setPlaying(false, true);
+  for (const [k, group] of gs.slice(0, n).entries()) {
+    const typed = animate && k === n - 1;
+    if (typed) { renderTree(st); renderRig(st); renderInspect(); }
+    for (const [j, [raw, fx]] of group.entries()) {
+      const [el, text] = lineEl(raw);
+      term.appendChild(el);
+      if (typed && el.classList.contains("cmd-l")) {
+        const cur = document.createElement("span"); cur.className = "cursor";
+        for (let c = 1; c <= text.length; c += 3) { el.textContent = text.slice(0, c); el.appendChild(cur); term.scrollTop = term.scrollHeight; if (!(await wait(14, id))) return; }
+        el.textContent = text;
+        if (!(await wait(260, id))) return;
+      } else {
+        el.textContent = text;
+        if (typed) { el.classList.add("fade"); if (!(await wait(j === 0 ? 200 : 420, id))) return; }
+      }
+      apply(st, fx);
+      term.scrollTop = term.scrollHeight;
+      if (typed && fx) { renderTree(st); renderRig(st); renderInspect(); }
+    }
   }
+  finish();
+
+  if (!playing) return;
+  if (done && (once || last)) return setPlaying(false);
+  timer = setTimeout(advance, done ? 2200 : 500);
 }
 
-function setPlaying(p, ended) {
-  playing = p;
-  $("play").textContent = p ? "Pause" : ended ? "Replay" : "Play";
+function advance() {
+  const sc = SCENARIOS[scenario], gs = groups(sc.steps[index]);
+  if (shown < gs.length) return show(index, shown + 1, !reduce);
+  if (index < sc.steps.length - 1) return show(index + 1, 1, !reduce);
+  show(0, 1, !reduce);
+}
+
+function retreat() {
+  if (shown > 0) return show(index, shown - 1, false);
+  if (index > 0) show(index - 1, Infinity, false);
+}
+
+function setPlaying(p, untilStepEnd = false) {
+  playing = p; once = untilStepEnd;
+  if (!p) clearTimeout(timer);
+  $("play").textContent = p ? "Pause" : "Play all";
 }
 
 function pick(name, fromHash) {
   scenario = SCENARIOS[name] ? name : "migrate";
-  document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", t.dataset.s === scenario));
+  picked = null;
+  document.querySelectorAll("[data-s][role=tab]").forEach((t) => t.setAttribute("aria-selected", t.dataset.s === scenario));
   $("sintro").textContent = SCENARIOS[scenario].intro;
   $("steps").innerHTML = SCENARIOS[scenario].steps.map((s, i) =>
-    `<li><button data-i="${i}"><span class="n">${i + 1}</span><span class="sk">${esc(s.skill)}</span><span class="t">${esc(s.title)}</span></button></li>`).join("");
+    `<li><button data-i="${i}"><span class="n">${i + 1}</span><span class="t">${esc(s.title)}</span><span class="sk">${esc(s.skill)}</span></button></li>`).join("");
   if (!fromHash) history.replaceState(null, "", "#" + scenario);
-  setPlaying(!reduce);
-  show(0, playing);
+  // The first step plays by itself once, so the page is not a still picture; after that the visitor drives.
+  setPlaying(!reduce, true);
+  show(0, reduce ? Infinity : 1, !reduce);
 }
 
-document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => pick(t.dataset.s)));
+document.querySelectorAll("[data-s][role=tab]").forEach((t) => t.addEventListener("click", () => pick(t.dataset.s)));
 $("steps").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
-  setPlaying(false); show(+b.dataset.i, !reduce);
+  setPlaying(false); show(+b.dataset.i, 1, !reduce);
 });
-$("prev").addEventListener("click", () => { setPlaying(false); show(Math.max(0, index - 1), false); });
-$("next").addEventListener("click", () => { setPlaying(false); show(Math.min(SCENARIOS[scenario].steps.length - 1, index + 1), !reduce); });
+$("ticks").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  setPlaying(false); show(index, +b.dataset.k + 1, false);
+});
+$("back").addEventListener("click", () => { setPlaying(false); retreat(); });
+$("run").addEventListener("click", () => { setPlaying(false); advance(); });
 $("play").addEventListener("click", () => {
-  const last = index === SCENARIOS[scenario].steps.length - 1;
-  if (playing) { setPlaying(false); clearTimeout(timer); return; }
-  setPlaying(true);
-  show(last ? 0 : index + 1, true);
+  if (playing) return setPlaying(false);
+  setPlaying(true); advance();
 });
-addEventListener("hashchange", () => pick(location.hash.slice(1), true));
+for (const id of ["targets", "gates", "tree"]) $(id).addEventListener("click", (e) => {
+  const b = e.target.closest("[data-kind]"); if (!b) return;
+  const same = picked && picked.kind === b.dataset.kind && picked.key === b.dataset.key;
+  picked = same ? null : { kind: b.dataset.kind, key: b.dataset.key };
+  $("side").querySelectorAll("[aria-pressed]").forEach((el) => el.setAttribute("aria-pressed", String(!same && el === b)));
+  renderInspect();
+});
+addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("button, a, input, textarea")) {
+    if (!(e.target.closest(".controls") && e.key.startsWith("Arrow"))) return;
+  }
+  const r = $("term").getBoundingClientRect();
+  if (r.bottom < 0 || r.top > innerHeight) return; // the player is off screen: leave the keys to the page
+  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); setPlaying(false); advance(); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); setPlaying(false); retreat(); }
+});
+addEventListener("hashchange", () => { if (location.hash !== "#design") pick(location.hash.slice(1), true); });
 pick(location.hash.slice(1), true);
+
+// Design modes: the same screen on both platforms.
+const PHONE = (os, time) => `<figure><div class="phone ${os}">
+  <div class="sb"><span>${time}</span><span>${os === "ios" ? "5G ▮" : "▾ ▮"}</span></div>
+  <div class="bar"><b>Products</b></div>
+  <div class="body">
+    <div class="item"><i></i><div><b>Linen shirt</b><small>In stock</small></div><span>€49.00</span></div>
+    <div class="item"><i></i><div><b>Canvas tote</b><small>In stock</small></div><span>€24.50</span></div>
+    <div class="item out"><i></i><div><b>Wool scarf</b><small>Sold out</small></div><span>€35.00</span></div>
+    <button class="cta" tabindex="-1">View basket · 2</button>
+  </div>
+  <div class="tabs"><span class="on">Shop</span><span>Basket</span><span>Account</span></div>
+</div><figcaption>${os === "ios" ? "iOS · SwiftUI" : "Android · Compose"}</figcaption></figure>`;
+const MODES = {
+  shared: {
+    same: "Colors, type styles, spacing, radii and every component, bars included. They come from one document, docs/design/system.md, and both platforms implement it under the same names.",
+    own: "Only what the system draws: the status bar, safe areas, the keyboard, system dialogs and the back gesture. The font too, unless the design system names one.",
+    g3: "A color, type style, spacing or component differs from the design system or from the other platform.",
+  },
+  native: {
+    same: "Texts and their order, how prices and dates are formatted, which elements are shown, hidden or disabled, and the colors that carry meaning: the brand and the error color.",
+    own: "Navigation and tab bars, buttons, lists and separators, fonts and spacing. Each platform uses its own components.",
+    g3: "A text or value is missing or wrong, a state is shown wrongly, or an element is cut off. Platform conventions are not differences.",
+  },
+};
+const TOKENS = [["primary", "primary"], ["surface", "surface"], ["title", "type.title"], ["radius", "radius.lg"], ["space", "space.3"]];
+function design(mode) {
+  const m = MODES[mode] ? mode : "shared";
+  document.querySelectorAll("[data-mode][role=tab]").forEach((t) => t.setAttribute("aria-selected", t.dataset.mode === m));
+  const phones = $("phones");
+  phones.dataset.mode = m;
+  delete phones.dataset.hl;
+  $("legend").innerHTML =
+    (m === "shared"
+      ? `<h3>Tokens of the design system · select one to see where both platforms use it</h3><div class="tokens">${TOKENS.map(([k, name]) => `<button data-hl="${k}" aria-pressed="false">${name}</button>`).join("")}</div>`
+      : "") +
+    `<h3>The same on both platforms</h3><p>${MODES[m].same}</p><h3>Left to each platform</h3><p>${MODES[m].own}</p><h3>G3 fails a screen when</h3><p>${MODES[m].g3}</p>`;
+}
+$("phones").innerHTML = PHONE("ios", "9:41") + PHONE("android", "9:41");
+document.querySelectorAll("[data-mode][role=tab]").forEach((t) => t.addEventListener("click", () => design(t.dataset.mode)));
+$("legend").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-hl]"); if (!b) return;
+  const on = b.getAttribute("aria-pressed") !== "true";
+  $("legend").querySelectorAll("[data-hl]").forEach((el) => el.setAttribute("aria-pressed", String(on && el === b)));
+  if (on) $("phones").dataset.hl = b.dataset.hl; else delete $("phones").dataset.hl;
+});
+design("shared");
 </script>
 </body>
 </html>
