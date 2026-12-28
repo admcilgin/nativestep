@@ -11,7 +11,7 @@ The Markdown below is served as-is. Section numbers (`COMPONENTS.md §1`) and ru
 
 ## Reference
 
-- [Architecture](https://admcilgin.github.io/nativestep/ARCHITECTURE.md): the target native architecture and its rules R1–R20
+- [Architecture](https://admcilgin.github.io/nativestep/ARCHITECTURE.md): the target native architecture and its rules R1–R21
 - [Protocol](https://admcilgin.github.io/nativestep/PROTOCOL.md): the JSON protocol every target speaks, fixtures, error codes
 - [Components](https://admcilgin.github.io/nativestep/COMPONENTS.md): CLI commands, test SDK, kits, templates, skills, project files, gates
 

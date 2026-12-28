@@ -37,7 +37,7 @@ Needs a Mac with Xcode, XcodeGen, Android Studio, Bun 1.4.4 or later and Claude 
    /nativestep:step-adopt     a migration of a Flutter app
    ```
 
-The skills ask for the app's name, bundle id and package, create both projects, and hand you each decision to approve. The [guide](GUIDE.md) walks through both starts to the first finished checkpoint.
+The skills ask for the app's name, bundle id and package, and whether both platforms share one design system (the default) or each keeps its own look ([Guide §8](GUIDE.md#8-design-one-system-or-each-platforms-own)). They create both projects and hand you each decision to approve. The [guide](GUIDE.md) walks through both starts to the first finished checkpoint.
 
 ## How the work flows
 
@@ -96,7 +96,7 @@ When each gate runs, and what passes it, is in [COMPONENTS.md §9](COMPONENTS.md
 | Read | When you want to |
 |---|---|
 | [GUIDE.md](GUIDE.md) | Install, start a migration or a new app, understand the gates, work day to day, fix a failing run. **Start here.** |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Know the target native architecture and its rules R1–R20, which `nativestep lint` and the review agents report against |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Know the target native architecture and its rules R1–R21, which `nativestep lint` and the review agents report against |
 | [PROTOCOL.md](PROTOCOL.md) | Know the JSON protocol every target speaks, the fixture format and the error codes |
 | [COMPONENTS.md](COMPONENTS.md) | Look up a CLI command, the test SDK, a kit, the templates, a skill, a project file or a gate |
 | [AGENTS.md](AGENTS.md) | Change this repository, as an agent or a person |

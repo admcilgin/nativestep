@@ -20,16 +20,20 @@ Answer `INVALID` with the reason and stop. Do not compare an invalid set.
 
 ## 2. Compare
 
-Compare each native shot with the reference (the Flutter shot or the design), not the two native shots with each other. Without either, compare iOS with Android, and both with the feature doc's words: the texts, the states and the order the doc gives. Go from the top of the screen to the bottom: status bar (its icons readable on the app's background), navigation bar and title, content, controls, tab bar.
+Compare each native shot with the reference (the Flutter shot or the design). Without either, compare iOS with Android, and both with the feature doc's words: the texts, the states and the order the doc gives. Go from the top of the screen to the bottom: status bar (its icons readable on the app's background), navigation bar and title, content, controls, tab bar.
 
-Platform conventions are not differences. Each platform keeps its own:
+What counts as a difference depends on `design` in `nativestep.json` ([ARCHITECTURE.md](../../ARCHITECTURE.md) §10).
+
+**`shared`.** Both platforms draw one design system, so also compare the two native shots with each other, and all of them with `docs/design/system.md`. Bars, buttons, fields, switches, separators, spacing, type sizes and weights, radii and colors must match. Only the system's own surfaces differ: the status bar, safe areas and the home indicator, the keyboard, system dialogs, and the font when `system.md` names none. The devices differ in size, so compare by token and proportion, not by pixel.
+
+**`native`, or no `design`.** With a reference, do not compare the two native shots with each other. Platform conventions are not differences. Each platform keeps its own:
 
 - navigation bar and back button;
 - tab bar and system fonts;
 - switch, text field and button styles;
 - list separators and safe areas.
 
-What must match the reference:
+What must match the reference in both modes:
 
 - **Content:** every text, its wording, and the order of elements.
 - **Formatting:** prices, dates and counts as the reference formats them.
@@ -43,7 +47,7 @@ What must match the reference:
 Each difference gets one severity:
 
 - **blocking:** text or data that is missing, wrong or extra. A state shown wrongly (an error not shown, a button enabled that must not be). An element that is unreadable or cut off.
-- **minor:** spacing, size or color that differs without changing meaning.
+- **minor:** spacing, size or color that differs without changing meaning. In `shared` design such a difference is blocking when the value is not the design system's, or when the two platforms differ; only what the system's own surfaces cause (text rasterization, an inset) stays minor.
 - **note:** a platform convention worth the engineer's attention.
 
 For each difference write the severity, the platform, where it is on the screen, and what the reference shows against what the platform shows. G3 passes when there is no blocking difference. Minor differences and notes go to the evidence for the engineer (G5).

@@ -47,7 +47,7 @@ Device runs (`--device`, `nativestep shot`) need a booted simulator and a runnin
 ## Things that break quietly
 
 - **Section numbers are references.** Code comments, skills and the website link to `COMPONENTS.md §1`, `PROTOCOL.md §7`, `step-feature §8`, and to GUIDE.md headings by anchor (`how.html`). Add sections at the end; do not renumber or rename.
-- **Rule numbers are an API.** `nativestep lint` and the review skill report `R1`–`R20`. Never reuse or renumber one.
+- **Rule numbers are an API.** `nativestep lint` and the review skill report `R1`–`R21`. Never reuse or renumber one.
 - **Four version fields move together** at a release: `cli/package.json`, `kits/VERSION`, `.claude-plugin/plugin.json`, and the `kits` field of `templates/nativestep.json`. The release tag must equal `v<cli version>` (`.github/workflows/release.yml`).
 - **A release holds committed files only** (`cli/release.ts` archives `HEAD`). Uncommitted template or kit edits are not in the binary you just built.
 - **In `examples/`, `kits/` is a symlink** to this repo's kits. `nativestep kits update` refuses it on purpose.

@@ -16,9 +16,10 @@ The identity is the engineer's decision. Propose it, do not pick it:
 - **App name**: a type name (PascalCase).
 - **iOS bundle id** and **Android package**: usually the same reverse domain (`com.acme.notes`). No Java or Kotlin keyword as a segment (`native`, `new`, `package`); `init` refuses them.
 - **Location**: a new directory, or a folder in an existing repository. Ask.
+- **Design**: `shared`, the default, gives both platforms one design system, so a screen looks the same on iOS and Android. `native` (`--design native`) lets each platform draw with its own bars, controls and fonts (ARCHITECTURE.md §10). Ask.
 
 ```bash
-nativestep init <dir> --app <Name> --ios-bundle-id <id> --android-package <package>
+nativestep init <dir> --app <Name> --ios-bundle-id <id> --android-package <package> [--design native]
 cd <dir>
 nativestep lint
 nativestep test _sample --target ios,android
@@ -53,6 +54,8 @@ Keep docs about behavior. Layout and look are the design's job, the code structu
 
 Name each design export after the state it shows: `docs/design/<feature>/<topic>-<state>.png`, where `<topic>-<state>` is the stem `nativestep shot` will give the shot of the test that ends in that state (`spec/tests/<feature>/<topic>.test.ts` with `--name "<state>"`). step-ui-review then finds the pair without guessing. The screen list in the doc says which states have a design.
 
+In `shared` design, also write `docs/design/system.md` (ARCHITECTURE.md §10): the tokens and components the designs use, each with a name. Read them from the design file's styles and components where the engineer can export them; from image exports alone, propose the values and mark them `Decision:`. Without any design, propose a small system (colors for both appearances, a type scale, one spacing scale, and the components the two docs need) and get it approved with the docs in §6. step-plan and step-screen build from it, so it comes before them.
+
 ## 5. List the screens
 
 Write `screens` in `spec/inventory.json`, one entry per screen in the docs (COMPONENTS.md §8):
@@ -68,4 +71,4 @@ Check it with `nativestep status --screens`.
 
 ## 6. Hand over
 
-Write the shell, data and first-release decisions to `spec/memory.md`. Ask the engineer to review the two docs and the `## Next` list, the `Decision:` lines first. A doc is approved when the engineer says so; write `Status: approved <date>` at its top. step-plan reads the approved docs next. A feature doc can change later: a change is new acceptance criteria and new checkpoints, never an edit to a `done` checkpoint's tests without the engineer's say.
+Write the shell, data and first-release decisions to `spec/memory.md`. Ask the engineer to review the two docs and the `## Next` list, the `Decision:` lines first, and in `shared` design `docs/design/system.md` with them. A doc is approved when the engineer says so; write `Status: approved <date>` at its top. step-plan reads the approved docs next. A feature doc can change later: a change is new acceptance criteria and new checkpoints, never an edit to a `done` checkpoint's tests without the engineer's say.
