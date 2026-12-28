@@ -135,9 +135,14 @@ nativestep/
 
 ## Status
 
-Version 0.2.4 is [released](https://github.com/admcilgin/nativestep/releases/latest): the CLI for macOS and Linux (arm64, x64), kits 0.2.4, and the skills plugin 0.2.4, under the MIT license. Two apps were migrated autonomously with the skills: Basket (12/12 checkpoints) and a movie tracker (13/13), each passing the same tests on Flutter, iOS and Android. New apps start with `step-start`, with feature docs as the reference; `nativestep migrate finish` turns a finished migration into the same kind of project.
+Version 0.3.0 is [released](https://github.com/admcilgin/nativestep/releases/latest): the CLI for macOS and Linux (arm64, x64), kits 0.3.0, and the skills plugin 0.3.0, under the MIT license. Two apps were migrated autonomously with the skills: Basket (12/12 checkpoints) and a movie tracker (13/13), each passing the same tests on Flutter, iOS and Android. New apps start with `step-start`, with feature docs as the reference; `nativestep migrate finish` turns a finished migration into the same kind of project.
 
-New in 0.2.4: `nativestep test` builds its targets at the same time, the CLI finds Android Studio's JDK without `JAVA_HOME`, `nativestep report` shows screenshots and links each step to its evidence, and a new project gets a `CLAUDE.md` and current Android tool versions. In a project made with an earlier release, `nativestep kits update` brings the kits up to 0.2.4.
+New in 0.3.0:
+
+- **Design mode.** A project draws both platforms with one design system (`design: shared`, the default of `nativestep init`) or each with its own look (`--design native`); ARCHITECTURE.md §10, R21.
+- **Layout check.** The debug apps answer a new protocol command, `layout`, with what the screen draws. `nativestep shot` saves it next to each screenshot and fails when an action has no control on the screen (R22) and, in `shared` design, when a text, a control or a state is on one platform only; in `native` design it lists those for the review. `nativestep layout` prints a device session's screen.
+
+In a project made with an earlier release, `nativestep kits update` brings the kits up to 0.3.0. For the layout check on Android, also copy [`NativeStepLayout.kt`](templates/android/app/src/debug/kotlin/__ANDROID_PACKAGE__/NativeStepLayout.kt) into the app's debug source set and pass `layout = { screenLayout(activity) }` to `NativeStepHost`, as the template's `NativeStepLauncher.kt` does; then give each control its action's name as its id. Such a project has no `design` field and counts as `native`.
 
 Still open ([PLAN.md](PLAN.md)): runs with an engineer for the approval gates (G0, G5) and a second independent architecture review (G4), and [GUIDE.md](GUIDE.md) followed end to end on a clean Mac. The install itself is checked: `install.sh` from the live site installs the CLI and the plugin into an empty home directory.
 

@@ -344,7 +344,7 @@ $ nativestep do &lt;action&gt;</code></pre>
         <tr><td>G0</td><td><span class="en">Do the tests describe the right behavior?</span><span class="tr">Testler doğru davranışı mı anlatıyor?</span><small><span class="en">The Flutter app, or acceptance criteria that each have a test</span><span class="tr">Flutter uygulaması ya da her birinin testi olan kabul kriterleri</span></small></td></tr>
         <tr><td>G1</td><td><span class="en">Do iOS and Android behave the same?</span><span class="tr">iOS ve Android aynı mı davranıyor?</span><small><code>nativestep test</code><span class="en">: the same test files on both</span><span class="tr">: ikisinde de aynı test dosyaları</span></small></td></tr>
         <tr><td>G2</td><td><span class="en">Is the architecture kept?</span><span class="tr">Mimari korunuyor mu?</span><small><code>nativestep lint</code></small></td></tr>
-        <tr><td>G3</td><td><span class="en">Does it look right?</span><span class="tr">Doğru görünüyor mu?</span><small><code>nativestep shot</code><span class="en"> and a screenshot review</span><span class="tr"> ve ekran görüntüsü review'u</span></small></td></tr>
+        <tr><td>G3</td><td><span class="en">Does it look right?</span><span class="tr">Doğru görünüyor mu?</span><small><code>nativestep shot</code><span class="en">: each platform's layout compared, and a screenshot review</span><span class="tr">: iki platformun layout'u karşılaştırılır, ardından ekran görüntüsü review'u</span></small></td></tr>
         <tr><td>G4</td><td><span class="en">Is the code sound where lint cannot see?</span><span class="tr">Lint'in göremediği yerde kod sağlam mı?</span><small><span class="en">Isolated review agents</span><span class="tr">İzole review ajanları</span></small></td></tr>
         <tr><td>G5</td><td><span class="en">Do you accept it?</span><span class="tr">Kabul ediyor musun?</span><small><span class="en">You, from <code>nativestep report</code></span><span class="tr">Sen, <code>nativestep report</code> sayfasından</span></small></td></tr>
       </table>
@@ -419,7 +419,7 @@ $ nativestep do &lt;action&gt;</code></pre>
           <p><span class="en">Each platform keeps its own bars, controls, fonts and spacing. Texts, formatting, states and the brand and error colors still match.</span><span class="tr">Her platform kendi bar'larını, kontrollerini, fontlarını ve boşluklarını korur. Metinler, biçimlendirme, durumlar, marka ve hata renkleri yine eşleşir.</span></p>
         </div>
       </div>
-      <p class="note"><span class="en">G3 compares screenshots as a review, not as a pixel diff: text rendering and screen sizes differ between the platforms.</span><span class="tr">G3 ekran görüntülerini piksel farkıyla değil, review olarak karşılaştırır: metin çizimi ve ekran boyutları platformlar arasında farklıdır.</span></p>
+      <p class="note"><span class="en">G3 compares screenshots as a review, not as a pixel diff: text rendering and screen sizes differ between the platforms. What a machine can decide, it does: <code>nativestep shot</code> reads each screen's texts, controls and states from the app and fails on an action without a control.</span><span class="tr">G3 ekran görüntülerini piksel farkıyla değil, review olarak karşılaştırır: metin çizimi ve ekran boyutları platformlar arasında farklıdır. Makinenin karar verebildiğine makine karar verir: <code>nativestep shot</code> her ekranın metinlerini, kontrollerini ve durumlarını uygulamadan okur; kontrolü olmayan aksiyonda hata verir.</span></p>
     </div>
   </section>
 
@@ -448,7 +448,7 @@ auth  1/2 checkpoints
         <li><span class="en">Both were migrated autonomously with the skills, and pass the same tests on Flutter, iOS and Android.</span><span class="tr">İkisi de skill'lerle otonom taşındı; Flutter, iOS ve Android'de aynı testleri geçiyor.</span></li>
         <li><span class="en">A new-app trial took 164 minutes for 12 checkpoints and finished 2 of 6 screens. Since then the device run and G3 to G5 run once per feature. The gain is not measured yet.</span><span class="tr">Bir yeni uygulama denemesi 12 checkpoint için 164 dakika sürdü, 6 ekrandan 2'si bitti. O günden beri cihaz koşusu ve G3–G5 feature başına bir kez koşuyor. Kazanç henüz ölçülmedi.</span></li>
         <li><span class="en">Still open: runs with an engineer at the approval gates (G0, G5), a second independent architecture review, and the guide followed end to end on a clean Mac.</span><span class="tr">Hâlâ açık: onay gate'lerinde (G0, G5) bir mühendisle koşular, ikinci bağımsız mimari review'u ve kılavuzun temiz bir Mac'te baştan sona izlenmesi.</span></li>
-        <li><span class="en">Version 0.2.4, MIT.</span><span class="tr">Sürüm 0.2.4, MIT.</span></li>
+        <li><span class="en">Version 0.3.0, MIT.</span><span class="tr">Sürüm 0.3.0, MIT.</span></li>
       </ul>
     </div>
   </section>
@@ -458,7 +458,7 @@ auth  1/2 checkpoints
       <ul class="pts">
         <li><span class="en">Flutter screens that cannot be bound (<code>setState</code>, logic inside widgets) fall back to a read-only mode and need more human review.</span><span class="tr">Binding yazılamayan Flutter ekranları (<code>setState</code>, widget içinde iş mantığı) read-only moda düşer ve daha çok insan review'u ister.</span></li>
         <li><span class="en">Behavior tests stop at the service boundary: real network and storage code needs its own tests.</span><span class="tr">Davranış testleri servis sınırında durur: gerçek ağ ve depolama kodu kendi testlerini ister.</span></li>
-        <li><span class="en">The look is reviewed from screenshots, not diffed pixel by pixel.</span><span class="tr">Görünüm ekran görüntülerinden review edilir; piksel piksel karşılaştırılmaz.</span></li>
+        <li><span class="en">The look is reviewed from screenshots, not diffed pixel by pixel; texts, controls and states are compared from each platform's layout.</span><span class="tr">Görünüm ekran görüntülerinden review edilir, piksel piksel karşılaştırılmaz; metinler, kontroller ve durumlar iki platformun layout'undan karşılaştırılır.</span></li>
         <li><span class="en">iOS 17 and Android minSdk 26 are the lowest versions.</span><span class="tr">En düşük sürümler iOS 17 ve Android minSdk 26.</span></li>
         <li><span class="en">It needs a Mac with Xcode, XcodeGen, Android Studio, Bun and Claude Code.</span><span class="tr">Xcode, XcodeGen, Android Studio, Bun ve Claude Code kurulu bir Mac gerekir.</span></li>
       </ul>

@@ -360,6 +360,7 @@ Yeni iki test referansta bilerek kırmızı. Headless iOS ve Android'de 69/69 ge
   7. Dokümanlar: README baştan (hızlı başlangıç, akış şeması, gate ve komut tabloları, ajanlar için bölüm); GUIDE'a kısa yol tablosu ve "When a run fails"; ARCHITECTURE'a kural dizini (R1–R20), PROTOCOL'e "At a glance", COMPONENTS'e "Find it fast". Bölüm numaraları ve GUIDE başlıkları değişmedi: kod, skill'ler ve `how.html` bunlara bağlanıyor.
   8. Yeni dosyalar: `AGENTS.md` (bu repoyu değiştiren ajan için; `CLAUDE.md` onu içe alıyor), `templates/CLAUDE.md` (üretilen projede ajanın başlangıç haritası), `llms.txt`.
 - İlerleme (2026-12-28): 0.2.4. CLI, kit'ler ve plugin aynı sürümde; kit'lerde değişen yalnızca Android'in Kotlin ve kotlinx-serialization sürümü, `kits update` 0.2.3'teki projelere bunu taşıyor.
+- İlerleme (2026-12-28): 0.3.0. Tasarım modu (`design: shared | native`, R21) ve layout denetimi (`layout` protokol komutu, R22, `nativestep shot` karşılaştırması). pdftool'da denendi: cihaz dili sabitlenmeli, ekran kenarında kesilen satırlar hoş görülüyor, `native` modda farklar yalnız review listesi. Eski projelerde Android okuyucusu (`NativeStepLayout.kt`) elle eklenir; `kits update` onu taşımaz.
 
 ## Verilen kararlar
 

@@ -147,7 +147,7 @@ test("AC2: signing in opens the product list", async () =&gt; {
       <tr><td class="m">G0</td><td>Reference</td><td>The tests pass on the Flutter app, or every acceptance criterion has a test.</td></tr>
       <tr><td class="m">G1</td><td>Behavior</td><td>The same tests pass on iOS and Android.</td></tr>
       <tr><td class="m">G2</td><td>Lint</td><td><code>nativestep lint</code> finds no architecture violation.</td></tr>
-      <tr><td class="m">G3</td><td>UI review</td><td>Screenshots of the same state match the reference or the design.</td></tr>
+      <tr><td class="m">G3</td><td>UI review</td><td>Screenshots of the same state match the reference or the design; every action has a control on the screen.</td></tr>
       <tr><td class="m">G4</td><td>Architecture</td><td>Isolated reviews approve the code.</td></tr>
       <tr><td class="m">G5</td><td>Engineer</td><td>You review the code and the running app.</td></tr>
     </table>
@@ -187,7 +187,7 @@ test("AC2: signing in opens the product list", async () =&gt; {
           <tr><td class="m">test</td><td>Runs the behavior tests on each target</td></tr>
           <tr><td class="m">session · ls · do</td><td>Drives a running app the way the tests do</td></tr>
           <tr><td class="m">lint</td><td>Checks the architecture rules</td></tr>
-          <tr><td class="m">shot</td><td>Screenshots of a test's final state</td></tr>
+          <tr><td class="m">shot · layout</td><td>Screenshots of a test's final state, and what each platform's screen draws, compared</td></tr>
           <tr><td class="m">status · report</td><td>Progress, gate results and the next checkpoint</td></tr>
           <tr><td class="m">scan · migrate finish</td><td>Reads a Flutter app; retires it at the end</td></tr>
           <tr><td class="m">kits update</td><td>Keeps a project's kits current</td></tr>
