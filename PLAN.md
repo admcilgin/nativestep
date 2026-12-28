@@ -359,6 +359,7 @@ Yeni iki test referansta bilerek kırmızı. Headless iOS ve Android'de 69/69 ge
   6. Android şablonu: AGP 9.1.0 → 9.5.3, Kotlin 2.4.0 → 2.5.0, Gradle 9.3.1 → 9.9.4, activity-compose 1.13.0 → 1.13.1, kotlinx-serialization 1.12.0 → 1.13.0. Compose BOM 2026.09.00'da kaldı: 2026.11 ve sonrası (Compose 1.13) `compileSdk 37.1` istiyor, şablon 37. iOS tarafı (Swift tools 6.0, iOS 17, XcodeGen) Xcode 27.3 ile derleniyor, değişmedi.
   7. Dokümanlar: README baştan (hızlı başlangıç, akış şeması, gate ve komut tabloları, ajanlar için bölüm); GUIDE'a kısa yol tablosu ve "When a run fails"; ARCHITECTURE'a kural dizini (R1–R20), PROTOCOL'e "At a glance", COMPONENTS'e "Find it fast". Bölüm numaraları ve GUIDE başlıkları değişmedi: kod, skill'ler ve `how.html` bunlara bağlanıyor.
   8. Yeni dosyalar: `AGENTS.md` (bu repoyu değiştiren ajan için; `CLAUDE.md` onu içe alıyor), `templates/CLAUDE.md` (üretilen projede ajanın başlangıç haritası), `llms.txt`.
+- İlerleme (2026-12-28): 0.2.4. CLI, kit'ler ve plugin aynı sürümde; kit'lerde değişen yalnızca Android'in Kotlin ve kotlinx-serialization sürümü, `kits update` 0.2.3'teki projelere bunu taşıyor.
 
 ## Verilen kararlar
 

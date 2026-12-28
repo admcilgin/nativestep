@@ -135,9 +135,9 @@ nativestep/
 
 ## Status
 
-Version 0.2.3 is [released](https://github.com/admcilgin/nativestep/releases/latest): the CLI for macOS and Linux (arm64, x64), kits 0.2.3, and the skills plugin 0.2.3, under the MIT license. Two apps were migrated autonomously with the skills: Basket (12/12 checkpoints) and a movie tracker (13/13), each passing the same tests on Flutter, iOS and Android. New apps start with `step-start`, with feature docs as the reference; `nativestep migrate finish` turns a finished migration into the same kind of project.
+Version 0.2.4 is [released](https://github.com/admcilgin/nativestep/releases/latest): the CLI for macOS and Linux (arm64, x64), kits 0.2.4, and the skills plugin 0.2.4, under the MIT license. Two apps were migrated autonomously with the skills: Basket (12/12 checkpoints) and a movie tracker (13/13), each passing the same tests on Flutter, iOS and Android. New apps start with `step-start`, with feature docs as the reference; `nativestep migrate finish` turns a finished migration into the same kind of project.
 
-`main` is ahead of 0.2.3 and ships with the next release: `nativestep test` builds its targets at the same time, the CLI finds Android Studio's JDK without `JAVA_HOME`, `nativestep report` shows screenshots and links each step to its evidence, and a new project gets a `CLAUDE.md` and current Android tool versions.
+New in 0.2.4: `nativestep test` builds its targets at the same time, the CLI finds Android Studio's JDK without `JAVA_HOME`, `nativestep report` shows screenshots and links each step to its evidence, and a new project gets a `CLAUDE.md` and current Android tool versions. In a project made with an earlier release, `nativestep kits update` brings the kits up to 0.2.4.
 
 Still open ([PLAN.md](PLAN.md)): runs with an engineer for the approval gates (G0, G5) and a second independent architecture review (G4), and [GUIDE.md](GUIDE.md) followed end to end on a clean Mac. The install itself is checked: `install.sh` from the live site installs the CLI and the plugin into an empty home directory.
 
