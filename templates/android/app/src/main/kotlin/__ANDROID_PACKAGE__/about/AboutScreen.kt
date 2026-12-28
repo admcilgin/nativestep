@@ -10,13 +10,14 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutScreen(vm: AboutViewModel) {
     Scaffold(topBar = { TopAppBar(title = { Text("About") }) }) { padding ->
-        Button(onClick = { vm.send(AboutViewModel.Action.OpenLicense) }, Modifier.padding(padding).padding(16.dp)) {
+        Button(onClick = { vm.send(AboutViewModel.Action.OpenLicense) }, Modifier.padding(padding).padding(16.dp).testTag("openLicense")) {
             Text("Show license")
         }
     }

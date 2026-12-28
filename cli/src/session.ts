@@ -9,6 +9,7 @@ import { Connection, PROTOCOL_VERSION } from "../../kits/test-sdk/src/connection
 import { loadFixtures } from "../../kits/test-sdk/src/fixtures.ts";
 import { type Args, build, flag, loadProject, modeFor, type Project, setup, target, UsageError } from "./config.ts";
 import { COMPILED } from "./init.ts";
+import { lines } from "./layout.ts";
 import { printResponse } from "./output.ts";
 
 const TIMEOUT_MS = Number(process.env.NATIVESTEP_TIMEOUT_MS ?? 3000);
@@ -108,6 +109,16 @@ export async function ls(args: Args): Promise<number> {
   const project = loadProject();
   const res = await ask(socketPath(project, await sessionTarget(project, args)), { cmd: "ls" });
   printResponse(res, args.flags.json === true);
+  return res.ok ? 0 : 1;
+}
+
+/** What the focused screen draws, from a device session (PROTOCOL.md §3 `layout`). */
+export async function layout(args: Args): Promise<number> {
+  const project = loadProject();
+  const path = socketPath(project, await sessionTarget(project, args));
+  const res = await ask(path, { cmd: "layout" });
+  if (!res.ok || args.flags.json === true) printResponse(res, args.flags.json === true);
+  else console.log(lines({ actions: (await ask(path, { cmd: "ls" })).node?.actions ?? [], elements: res.elements }).join("\n") || "(nothing on screen)");
   return res.ok ? 0 : 1;
 }
 

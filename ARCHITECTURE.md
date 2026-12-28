@@ -8,6 +8,7 @@ Each rule says how it is checked:
 - **lint**: `nativestep lint` catches it deterministically
 - **test**: behavior tests or conformance tests catch it
 - **review**: the `step-arch-review` agents catch it
+- **shot**: `nativestep shot` catches it in the layout of a device run
 
 The compiled form of this document is the `Sample` screen in the templates (`templates/`). This document describes the shape. If the two disagree, both are fixed together.
 
@@ -36,6 +37,7 @@ The compiled form of this document is the `Sample` screen in the templates (`tem
 | R19 | There is no network in a behavior session | test | 7 |
 | R20 | The protocol server does not ship in release builds | lint | 7 |
 | R21 | In `shared` design, a view draws only with the design system | review | 10 |
+| R22 | A control that sends an action carries the action's name as its id | shot | 11 |
 
 `nativestep lint` checks R1, R5, R6, R10, R12, R17 and R20. A rule number is never reused or renumbered.
 
@@ -343,3 +345,17 @@ Colors, type styles, spacing, radii and components come from `Shared/Design`. A 
 `native` has no rule of its own: each platform's views use its system components and semantic styles (`.font(.title)`, `MaterialTheme.typography`), and share only the colors that carry meaning.
 
 Changing `design` in an existing project is not a switch. It is planned work (step-plan) that rebuilds the views.
+
+## 11. Controls
+
+**R22 · A control that sends an action carries the action's name as its id.** *shot*
+The id is the accessibility identifier on iOS and the test tag on Android: `.accessibilityIdentifier("signOut")`, `Modifier.testTag("signOut")`. Where the screen has one control per item, the id is the name, a colon and the item's key: `openProduct:tea`. A control that opens the choices of an action (a menu, a picker) carries the action's name.
+
+Behavior tests send actions to the node, so they pass on a screen whose button was never wired, and a screenshot cannot show it either. With the ids, `nativestep shot` checks that every action of the focused node has a control on the screen, and that both platforms name their controls the same (COMPONENTS.md §9, G3).
+
+Two kinds of action have no id:
+
+- **Lent actions** (`goBack`, `selectTab`, `dismiss`, R15): the platform's own bars and gestures send them.
+- **Actions listed in the screen's `noControl`** in `spec/inventory.json`: a gesture such as pull to refresh, or a control the system draws and the view cannot tag, such as the search field of SwiftUI's `.searchable`. Both platforms leave such an action untagged.
+
+The rule holds for the screens in `spec/inventory.json`.

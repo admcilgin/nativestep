@@ -57,9 +57,10 @@ It ships as one archive per platform (`darwin-arm64`, `darwin-x64`, `linux-x64`,
 | `nativestep session start --target <t> [--device] [--fixtures a,b] [--route <url>]` · `nativestep session stop [--target <t>]` | Starts a background session on the target, headless or (with `--device`) on the simulator or emulator; `ls` and `do` use this session. On a running session it sends a new `start`. |
 | `nativestep ls [--target <t>]` | The focused node: name, state, actions |
 | `nativestep do <action> [json] [--target <t>] [--no-wait]` | Runs an action and waits until `busy` is `false`; `--no-wait` returns the state right after the action |
+| `nativestep layout [--target <t>]` | What the session's screen draws, one line per element: kind, id, text, value and state. Device sessions only (PROTOCOL.md §3 `layout`) |
 | `nativestep test [filter] [--target a,b] [--device]` | Runs `bun test` under `spec/` for each target. The targets' build commands run at the same time; setup and the tests run one target after the other, since on a simulator only the app in front listens (PROTOCOL.md §1). The last lines give each target's result with its build and test time, or which step kept it from starting. A run without a filter writes its results to `.nativestep/results/<target>.xml` (`<target>-device.xml` with `--device`), which `status` shows |
 | `nativestep lint [--json]` | Checks the rules tagged *lint* in ARCHITECTURE.md (R1, R5, R6, R10, R12, R17, R20) and prints one line per violation: rule, file and line, message |
-| `nativestep shot <test-file> [--name <test>] --target a,b [--out <dir>] [--no-wait]` | Replays the test on device targets and takes a screenshot at the test's final state |
+| `nativestep shot <test-file> [--name <test>] --target a,b [--out <dir>] [--no-wait]` | Replays the test on device targets, takes a screenshot at the test's final state and saves each target's layout next to it. Exits 1 when a layout has an action no control sends, or when the targets' layouts differ (see below) |
 | `nativestep status [--screens \| --features] [--json]` | Progress from `inventory.json`, the evidence and the latest test results in `.nativestep/results/`. A feature counts as done when all its checkpoints are done. It names the next checkpoint (the one in progress, else the first planned one whose feature's dependencies are done; before either, `<feature> close` for a done feature that has a doc and a checkpoint without evidence, §9) and, under `attention`, done checkpoints whose evidence has a gate that is not `pass` or `skipped` (§9). `--features` shows each checkpoint's gates: `✓` pass, `-` skipped, `…` pending, `✗` fail, `?` no `Result:` line. For a feature with a doc it also counts the acceptance criteria that a behavior test names (`criteria 5/7 tested (no test: AC4 AC6)`; `0/0` when the doc has no `- AC<n>:` line it can read): a test names a criterion at the start of its title (`AC3: …`, or `foundation AC2: …` from another feature's folder), and a criterion whose line says where else it is checked, `(unit test)`, `(real-service test)` or `(on device)`, is not counted. The summary's `criteria` line names the untested criteria of done features. |
 | `nativestep report [--out <file>]` | Writes one HTML page (`.nativestep/report.html` by default) and prints its path: the counts `status` shows and a progress bar, every feature with its steps (checkpoints), their gates, a link to each step's evidence and its closing commit, the shots in the evidence folders (one state per row, the targets side by side), the decisions in `spec/memory.md` and the `Decision:` lines of the feature docs, and the screens. Links and images are relative to the page, so it opens from the project as it is. It reads files and `git log` only, runs no build or test, and no gate depends on it. |
 | `nativestep migrate finish [--dry-run] [--force]` | Ends a migration (§5): removes the two marked binding lines from the Flutter repo, the reference target from `nativestep.json` and `spec/adapters/flutter/`, moves `spec/profile.md` to `spec/archive/`, and notes the date in `spec/memory.md`. Refuses while a checkpoint is not done, unless `--force`. `--dry-run` only prints. |
@@ -73,6 +74,10 @@ Shared behavior:
 - `.nativestep/` is the runtime directory (session sockets, results, screenshots, scan output) and stays out of git.
 - A session is a background process that holds one connection to the target and listens on `.nativestep/sessions/<target>.sock`; its log is next to the socket.
 - `shot` runs the test with `NATIVESTEP_SHOT_CMD` and `NATIVESTEP_SHOT_OUT` set. After each test the SDK waits until `busy` is `false`, then `NATIVESTEP_SHOT_SETTLE_MS` (800 ms by default) for animations, and runs the target's `device.screenshot`. With `--no-wait` (`NATIVESTEP_SHOT_WAIT=0`) it does not wait for `busy` and settles for 200 ms, so a test that ends while a call is in flight shows its loading state; the call's fixture needs a `delayMs` longer than that. Files are named `<file>[-<test>]-<target>.png` under `.nativestep/shots/`.
+- `shot` writes `<stem>-<target>.layout.json` next to each screenshot, for the targets that answer `layout` (iOS and Android; the Flutter reference does not): the focused node's name and actions, the screen size, and one element per line. It then checks the files and prints each finding:
+  - **Controls.** Every action of the focused node has an element whose id is the action's name, or the name, a colon and a key (ARCHITECTURE.md R22). Lent actions and the screen's `noControl` actions (§8) are left out. Only the screens in `spec/inventory.json` are checked; for any other node, such as the template's Sample, `shot` says so and compares the platforms only.
+  - **Parity.** Each element becomes one line of kind, id, text, value and state; a line that one target has and another lacks is a finding. Where an element sits and in which order is not compared. An id counts only when it names an action, since platforms give ids of their own; a value counts only for a field or a switch; a plain text is split at `, `, since Compose merges the texts of a row and SwiftUI does not; a control that sends a lent action is compared by its id alone, since a back button says "Back" on one platform and the last screen's title on the other.
+  - Colors, fonts, spacing and anything the accessibility tree lacks (a tab's badge on Android) are not checked here; they stay with the UI review. A control the system hides (an iOS search field that collapses on a short list) reads as missing.
 
 ## 2. @nativestep/test
 
@@ -96,6 +101,7 @@ test("decrement does nothing when stock is zero", async () => {
 | `precondition(name, pred?)` | Polls with `ls` until the focused node is `name` and `pred(state)` returns true |
 | `do(action, input?, pred?)` | Sends the action. With `pred`, polls until it returns true; without it, until `busy` is `false` |
 | `unavailable(action)` | Asserts that the action is not available |
+| `layout()` | What the screen draws now: `{ screen, elements }` (PROTOCOL.md §3 `layout`). Device targets only; a headless host answers `unsupported` |
 | `node`, `path` | The last node and path seen |
 
 - Polling defaults to a 3 s timeout and a 25 ms interval; `NATIVESTEP_TIMEOUT_MS` changes the timeout. No `sleep`.
@@ -117,6 +123,8 @@ In v1, input schemas are written by hand. A macro that derives the schema from t
 
 The fixture services live in a `CoreHost` library product of `ios/Core`, next to `fixtureCore(fixtures, route:)`, which builds Core with them. The headless host and the App's debug build both use it. The App starts `NativeStepHost.listen(app:makeRoot:)` (port 7358) inside `#if DEBUG`; `makeRoot` also swaps the core the views draw. The host closes the port when the app goes to the background and opens it when it comes back (PROTOCOL.md §1). The Xcode project is generated from `ios/project.yml` with XcodeGen.
 
+On a device, `NativeStepHostKit` answers `layout` (PROTOCOL.md §3) from the accessibility tree of the app's windows. SwiftUI builds that tree only for a client that asks for it, so at the first `hello` the host turns on the switch UI tests use, a private function of the system's accessibility library. That call is compiled into debug builds only (R20).
+
 ## 4. nativestep-kit (Android)
 
 The Kotlin/JVM counterpart of NativeStepKit, with the same API names.
@@ -129,6 +137,8 @@ The Kotlin/JVM counterpart of NativeStepKit, with the same API names.
 In a fixture session the host never constructs the real services (R4), so the network guard is the second line of defense. It is a default `ProxySelector` that records the first URL and sends every connection to a closed local port. That covers `HttpURLConnection`, `java.net.http`, OkHttp and plain sockets; code that passes `Proxy.NO_PROXY` gets through.
 
 `:host` is a library with the fixture services and `fixtureCore(fixtures, route, scope)`, plus the headless entry point. `:app` takes it as a `debugImplementation` dependency. `NativeStepLauncher` exists twice: in `src/debug` it builds the `NativeStepHost` on the main dispatcher, swaps the app's core on `start`, and listens on 7359 while one of the app's activities is started (`listen` and `close`); in `src/release` it does nothing.
+
+`nativestep-kit-host` is a JVM library and cannot see views. The debug source set's `NativeStepLayout.kt` reads the Compose semantics tree of the app's windows, and `NativeStepLauncher` passes it to the host as `layout`; without it the host answers `layout` with `unsupported`.
 
 ## 5. nativestep_adapter (Flutter)
 
@@ -309,6 +319,7 @@ Commands run from the directory that contains `nativestep.json`.
 - A screen's `reference` value: `driven` (can be driven over the protocol in Flutter), `read-only` (tests are written by reading the code only) or `none` (from a feature doc: a new app, or a screen added after the migration). A `none` screen has `doc` instead of `source`: the feature doc it is in.
 - A screen's `status` value: `pending`, `in_progress`, and `migrated` (a migration) or `done` (a new app).
 - A checkpoint's `status` value: `planned`, `in_progress` or `done`.
+- A screen's optional `noControl`: the actions of its node that no tagged control sends, such as `["refresh", "search"]`: a gesture, or a control the system draws and the view cannot tag (ARCHITECTURE.md R22). `nativestep shot` does not ask for a control for them.
 
 ## 9. Gates
 
@@ -319,7 +330,7 @@ Gates run in order. When a gate fails, the agent fixes the problem and runs the 
 | G0 Reference | New tests run on the Flutter target | All pass. For `read-only` screens, the engineer approves the tests as the spec. | Every acceptance criterion of the checkpoint has a test that names it: `nativestep status --features` lists none of them under `no test`. The engineer's approval of the tests against the doc is part of G5 |
 | G1 Behavior | `nativestep test --target ios,android` | All pass | Same |
 | G2 Lint | `nativestep lint` | 0 violations | Same |
-| G3 UI review | `nativestep shot` and `step-ui-review` | No blocking differences. On `INVALID`, the screenshots are taken again. In `shared` design the two native shots must also match each other and `docs/design/system.md`. | Compared with `docs/design/`; without a design, iOS with Android and both with the doc |
+| G3 UI review | `nativestep shot` and `step-ui-review` | `nativestep shot` exits 0: every action has a control and the platforms' layouts agree (§1). No blocking differences. On `INVALID`, the screenshots are taken again. In `shared` design the two native shots must also match each other and `docs/design/system.md`. | Compared with `docs/design/`; without a design, iOS with Android and both with the doc |
 | G4 Architecture review | Two isolated `step-arch-review` runs | Both approve. After a fix, G1 runs again, and G3 too if the change is visible. | One run over the feature's diff at its close approves; a checkpoint that adds a real service has two runs, and both approve |
 | G5 Engineer | The code and the running app | Approval. Feedback is written to `memory.md`. | The same, once per feature, with the tests against the feature doc; `nativestep report` is the page to review from |
 

@@ -22,6 +22,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dev.nativestep.kit.StackNavigator
 
@@ -33,11 +34,12 @@ fun SampleScreen(vm: SampleViewModel) {
     Scaffold(topBar = { TopAppBar(title = { Text("Sample") }) }) { padding ->
         Column(Modifier.padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                OutlinedButton(onClick = { vm.send(Action.Decrement) }) { Text("−") }
+                OutlinedButton(onClick = { vm.send(Action.Decrement) }, Modifier.testTag("decrement")) { Text("−") }
                 Text("${state.count}", style = MaterialTheme.typography.headlineMedium)
-                OutlinedButton(onClick = { vm.send(Action.Increment) }) { Text("+") }
+                OutlinedButton(onClick = { vm.send(Action.Increment) }, Modifier.testTag("increment")) { Text("+") }
             }
-            Button(onClick = { vm.send(Action.Load) }, enabled = !state.loading) {
+            // The id is the action's name, so `nativestep shot` can tell that the action has a control (R22).
+            Button(onClick = { vm.send(Action.Load) }, Modifier.testTag("load"), enabled = !state.loading) {
                 Text(if (state.loading) "Loading…" else "Load items")
             }
             state.error?.let { Text("Error: ${it.message ?: it.code}", color = MaterialTheme.colorScheme.error) }
@@ -45,7 +47,7 @@ fun SampleScreen(vm: SampleViewModel) {
                 items(state.items, key = { it.id }) { item ->
                     ListItem(
                         headlineContent = { Text(item.title) },
-                        modifier = Modifier.clickable { vm.send(Action.OpenDetail(item.id)) },
+                        modifier = Modifier.testTag("openDetail:${item.id}").clickable { vm.send(Action.OpenDetail(item.id)) },
                     )
                 }
             }
@@ -61,7 +63,7 @@ fun SampleDetailScreen(vm: SampleDetailViewModel, stack: StackNavigator) {
         topBar = {
             TopAppBar(
                 title = { Text("Item ${state.id}") },
-                navigationIcon = { TextButton(onClick = { stack.goBack() }) { Text("Back") } },
+                navigationIcon = { TextButton(onClick = { stack.goBack() }, Modifier.testTag("goBack")) { Text("Back") } },
             )
         },
     ) { padding ->

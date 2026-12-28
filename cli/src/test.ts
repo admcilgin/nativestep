@@ -1,7 +1,8 @@
 // `nativestep test` and `nativestep shot` (COMPONENTS.md §1).
-import { existsSync, mkdirSync, realpathSync, rmSync, symlinkSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { type Args, build, flag, loadProject, type Mode, modeFor, type Project, setup, target, targetEnv, UsageError } from "./config.ts";
+import { type Capture, findings } from "./layout.ts";
 
 /** Lets spec files import `@nativestep/test` from the project's vendored kit, without an install step. */
 function linkTestSdk(project: Project) {
@@ -106,8 +107,11 @@ export function test(args: Args): Promise<number> {
   );
 }
 
-/** Replays a test on device targets and saves a screenshot of each target at the test's final state. */
-export function shot(args: Args): Promise<number> {
+/**
+ * Replays a test on device targets and saves a screenshot and the layout of each target at the test's final state.
+ * Fails when a layout has an action no control sends, or when the targets' layouts differ (COMPONENTS.md §1).
+ */
+export async function shot(args: Args): Promise<number> {
   const [file] = args.positional;
   if (!file) throw new UsageError("usage: nativestep shot <test-file> [--name <test>] --target a,b [--out <dir>] [--no-wait]");
   const project = loadProject();
@@ -117,9 +121,12 @@ export function shot(args: Args): Promise<number> {
   mkdirSync(out, { recursive: true });
   const testName = flag(args, "name");
   const stem = basename(testFile).replace(/\.test\.ts$/, "") + (testName ? `-${testName.replace(/\W+/g, "-").toLowerCase()}` : "");
-  return runAll(
+  const names = targets(project, args);
+  const layoutFile = (name: string) => join(out, `${stem}-${name}.layout.json`);
+  for (const name of names) rmSync(layoutFile(name), { force: true });
+  const code = await runAll(
     project,
-    targets(project, args).map((name) => {
+    names.map((name) => {
       const t = target(project, name);
       if (!t.device?.screenshot) throw new UsageError(`target ${name} has no device.screenshot in nativestep.json`);
       const png = join(out, `${stem}-${name}.png`);
@@ -132,4 +139,19 @@ export function shot(args: Args): Promise<number> {
       };
     }),
   );
+  // A target without the `layout` capability (the Flutter reference) writes no file and is left out.
+  const captures: Capture[] = names.filter((n) => existsSync(layoutFile(n))).map((n) => JSON.parse(readFileSync(layoutFile(n), "utf8")));
+  const screens = noControl(project);
+  const found = findings(captures, screens);
+  const unlisted = [...new Set(captures.map((c) => c.node).filter((n) => !(n in screens)))];
+  if (unlisted.length) console.log(`\nlayout: ${unlisted.join(", ")} is not a screen in spec/inventory.json; its actions are not checked for controls`);
+  if (captures.length) console.log(`\nlayout (${captures.map((c) => c.target).join(", ")}): ${found.length ? `${found.length} to fix\n  ${found.join("\n  ")}` : "ok"}`);
+  return code || (found.length ? 1 : 0);
+}
+
+/** Per screen, the actions that have no control on purpose (`noControl` in spec/inventory.json, COMPONENTS.md §8). */
+function noControl(project: Project): Record<string, string[]> {
+  const file = join(project.root, "spec/inventory.json");
+  const screens: { name: string; noControl?: string[] }[] = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")).screens ?? []) : [];
+  return Object.fromEntries(screens.map((s) => [s.name, s.noControl ?? []]));
 }

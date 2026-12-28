@@ -2,7 +2,7 @@
 
 > A toolkit for building native iOS (SwiftUI) and Android (Compose) apps with agents: two separate codebases that pass the same behavior tests. Migrate a Flutter app screen by screen, or start a new app from feature docs, then develop feature by feature in small gated checkpoints. A CLI (`nativestep`), kits and templates, and skills shipped as a Claude Code plugin.
 
-The Markdown below is served as-is. Section numbers (`COMPONENTS.md §1`) and rule numbers (`R1`–`R20`) are stable references.
+The Markdown below is served as-is. Section numbers (`COMPONENTS.md §1`) and rule numbers (`R1`–`R22`) are stable references.
 
 ## Start here
 
@@ -11,7 +11,7 @@ The Markdown below is served as-is. Section numbers (`COMPONENTS.md §1`) and ru
 
 ## Reference
 
-- [Architecture](https://admcilgin.github.io/nativestep/ARCHITECTURE.md): the target native architecture and its rules R1–R21
+- [Architecture](https://admcilgin.github.io/nativestep/ARCHITECTURE.md): the target native architecture and its rules R1–R22
 - [Protocol](https://admcilgin.github.io/nativestep/PROTOCOL.md): the JSON protocol every target speaks, fixtures, error codes
 - [Components](https://admcilgin.github.io/nativestep/COMPONENTS.md): CLI commands, test SDK, kits, templates, skills, project files, gates
 

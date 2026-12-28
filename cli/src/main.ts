@@ -9,7 +9,7 @@ import { migrate } from "./migrate.ts";
 import { report } from "./report.ts";
 import { scan } from "./scan.ts";
 import { status } from "./status.ts";
-import { daemon, doAction, ls, sessionStart, sessionStop } from "./session.ts";
+import { daemon, doAction, layout, ls, sessionStart, sessionStop } from "./session.ts";
 import { shot, test } from "./test.ts";
 
 const USAGE = `usage: nativestep <command>   (--json where shown prints JSON for scripts and agents)
@@ -23,12 +23,14 @@ check the work
   nativestep test [filter...] [--target a,b] [--device]  the behavior tests on each target (headless unless --device)
   nativestep lint [--json]                               the architecture rules a machine can check
   nativestep shot <test-file> [--name <test>] --target a,b [--out <dir>] [--no-wait]
-                                                         a screenshot of each target at the test's final state
+                                                         a screenshot and the layout of each target at the test's
+                                                         final state; fails when the layouts differ
 
 drive a running app
   nativestep session start --target <t> [--fixtures a,b] [--route <url>] [--device] [--json]
   nativestep ls [--target <t>] [--json]                  the focused screen: state and actions
   nativestep do <action> [json] [--target <t>] [--no-wait] [--json]
+  nativestep layout [--target <t>] [--json]              what a device session's screen draws, one line per element
   nativestep session stop [--target <t>]
 
 set up and maintain
@@ -84,6 +86,8 @@ async function main(argv: string[]): Promise<number> {
       return ls(args);
     case "do":
       return doAction(args);
+    case "layout":
+      return layout(args);
     case "test":
       return test(args);
     case "shot":

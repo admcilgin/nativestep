@@ -63,7 +63,7 @@ Every checkpoint passes the same gates before it counts as done:
 | G0 Reference | Do the tests describe the right behavior? | The Flutter app, or acceptance criteria that each have a test |
 | G1 Behavior | Do iOS and Android behave the same? | `nativestep test`: the same test files on both |
 | G2 Lint | Is the architecture kept? | `nativestep lint` |
-| G3 UI review | Does it look right? | `nativestep shot` and a screenshot review |
+| G3 UI review | Does it look right, and does every action have a control? | `nativestep shot`: a screenshot review, and the two layouts compared |
 | G4 Architecture review | Is the code sound where lint cannot see? | Isolated review agents |
 | G5 Engineer | Do you accept it? | You, from `nativestep report` |
 
@@ -79,7 +79,7 @@ When each gate runs, and what passes it, is in [COMPONENTS.md §9](COMPONENTS.md
 | Run the behavior tests on both platforms | `nativestep test --target ios,android` |
 | Run them on the simulator and the emulator | `nativestep test --target ios,android --device` |
 | Check the architecture rules | `nativestep lint` |
-| Drive a running app by hand | `nativestep session start --target ios`, then `nativestep ls` and `nativestep do <action>` |
+| Drive a running app by hand | `nativestep session start --target ios`, then `nativestep ls` and `nativestep do <action>`; with `--device`, `nativestep layout` lists what the screen draws |
 | Check the machine and the project | `nativestep doctor` |
 
 `nativestep` with no arguments lists every command. All of them are described in [COMPONENTS.md §1](COMPONENTS.md#1-nativestep-cli).
@@ -96,7 +96,7 @@ When each gate runs, and what passes it, is in [COMPONENTS.md §9](COMPONENTS.md
 | Read | When you want to |
 |---|---|
 | [GUIDE.md](GUIDE.md) | Install, start a migration or a new app, understand the gates, work day to day, fix a failing run. **Start here.** |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Know the target native architecture and its rules R1–R21, which `nativestep lint` and the review agents report against |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Know the target native architecture and its rules R1–R22, which `nativestep lint`, `nativestep shot` and the review agents report against |
 | [PROTOCOL.md](PROTOCOL.md) | Know the JSON protocol every target speaks, the fixture format and the error codes |
 | [COMPONENTS.md](COMPONENTS.md) | Look up a CLI command, the test SDK, a kit, the templates, a skill, a project file or a gate |
 | [AGENTS.md](AGENTS.md) | Change this repository, as an agent or a person |
@@ -110,7 +110,7 @@ All of them, and the skills, are also on the [website](https://admcilgin.github.
 - **In this repository**, read [AGENTS.md](AGENTS.md): what to run for each kind of change, and the references that break quietly.
 - **From outside**, [llms.txt](llms.txt) indexes every document and skill as plain Markdown.
 - Commands that report something take `--json`. Exit codes are `0` success, `1` a test, lint rule or gate failed, `2` usage or configuration error. Output has no colors, spinners or prompts.
-- Section numbers (`COMPONENTS.md §1`) and rule numbers (`R1`–`R20`) are stable references; cite them.
+- Section numbers (`COMPONENTS.md §1`) and rule numbers (`R1`–`R22`) are stable references; cite them.
 
 ## Repository layout
 

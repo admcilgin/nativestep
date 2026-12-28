@@ -118,7 +118,7 @@ During a migration every checkpoint passes six gates before it is committed. In 
 | G0 | The new behavior tests pass on the Flutter reference; without one, every acceptance criterion has a test (`nativestep status --features`) |
 | G1 | The same tests pass on iOS and Android |
 | G2 | `nativestep lint` is clean |
-| G3 | Screenshots of the same state show no blocking difference from the reference: the Flutter app, or the design in `docs/design/` |
+| G3 | Screenshots of the same state show no blocking difference from the reference: the Flutter app, or the design in `docs/design/`. `nativestep shot` also reads each platform's layout: every action has a control, and both platforms show the same texts, controls and states |
 | G4 | Two independent architecture reviews approve; in a new app one review per feature, and two for a checkpoint that adds a real service |
 | G5 | You review the code and the running app and approve, per checkpoint in a migration and per feature otherwise; your feedback goes to `spec/memory.md` |
 
