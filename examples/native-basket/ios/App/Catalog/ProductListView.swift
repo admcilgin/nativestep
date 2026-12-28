@@ -27,15 +27,17 @@ struct ProductListView: View {
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
+                            .accessibilityIdentifier("openProduct:\(product.id)")
                         }
                     }
                 }
                 .refreshable { await refresh() }
-                .searchable(text: query, prompt: "Search products")
+                // Always shown, as on Android: the default drawer hides the field on a short list and after a pop.
+                .searchable(text: query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search products")
             } else if let error = vm.state.error, !vm.state.loading {
                 VStack(spacing: 12) {
                     Text(errorMessage(error))
-                    Button("Retry") { vm.send(.retry) }.buttonStyle(.bordered)
+                    Button("Retry") { vm.send(.retry) }.buttonStyle(.bordered).accessibilityIdentifier("retry")
                 }
             } else {
                 ProgressView()
@@ -51,8 +53,10 @@ struct ProductListView: View {
                     }
                 }
                 .accessibilityLabel("Sort")
+                .accessibilityIdentifier("sort")
             }
             Button("Sign out", systemImage: "rectangle.portrait.and.arrow.right") { vm.send(.signOut) }
+                .accessibilityIdentifier("signOut")
         }
     }
 

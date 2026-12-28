@@ -25,6 +25,7 @@ struct LoginView: View {
                     if vm.state.loading { ProgressView() } else { Text("Sign in") }
                 }
                 .disabled(vm.state.loading)
+                .accessibilityIdentifier("signIn")
             }
             .navigationTitle("Sign in")
         }

@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import dev.nativestep.basket.shared.errorMessage
 import dev.nativestep.basket.shared.formatPrice
@@ -52,7 +53,7 @@ fun ProductListScreen(vm: ProductListViewModel) {
         TopAppBar(
             title = { Text("Products") },
             actions = {
-                IconButton(onClick = { vm.send(ProductListViewModel.Action.SignOut) }) {
+                IconButton(onClick = { vm.send(ProductListViewModel.Action.SignOut) }, Modifier.testTag("signOut")) {
                     Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Sign out")
                 }
             },
@@ -90,7 +91,7 @@ fun ProductListScreen(vm: ProductListViewModel) {
                             headlineContent = { Text(product.name) },
                             supportingContent = { Text(formatPrice(product.priceCents)) },
                             trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-                            modifier = Modifier.clickable { vm.send(ProductListViewModel.Action.OpenProduct(product.id)) },
+                            modifier = Modifier.testTag("openProduct:${product.id}").clickable { vm.send(ProductListViewModel.Action.OpenProduct(product.id)) },
                         )
                     }
                 }
@@ -101,7 +102,7 @@ fun ProductListScreen(vm: ProductListViewModel) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(errorMessage(error))
-                OutlinedButton(onClick = { vm.send(ProductListViewModel.Action.Retry) }) { Text("Retry") }
+                OutlinedButton(onClick = { vm.send(ProductListViewModel.Action.Retry) }, Modifier.testTag("retry")) { Text("Retry") }
             }
             else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         }
@@ -114,7 +115,7 @@ private fun SortMenu(current: SortOrder, onSort: (SortOrder) -> Unit) {
     // Only whether the menu is open lives in the view; the order itself is the ViewModel's (R9).
     var open by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { open = true }) {
+        IconButton(onClick = { open = true }, Modifier.testTag("sort")) {
             Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Sort")
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {

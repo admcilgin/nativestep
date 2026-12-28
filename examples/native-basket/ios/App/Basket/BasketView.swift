@@ -1,7 +1,7 @@
 import Core
 import SwiftUI
 
-/// Lines with add one and remove one, the order error, the total and Place order.
+/// Lines with add one and remove one, the order error, the total, Place order and Clear basket.
 struct BasketView: View {
     let vm: BasketViewModel
 
@@ -19,7 +19,9 @@ struct BasketView: View {
                             }
                             Spacer()
                             Button("Remove one", systemImage: "minus") { vm.send(.removeOne(productId: line.productId)) }
+                                .accessibilityIdentifier("removeOne:\(line.productId)")
                             Button("Add one", systemImage: "plus") { vm.send(.addOne(productId: line.productId)) }
+                                .accessibilityIdentifier("addOne:\(line.productId)")
                         }
                         .labelStyle(.iconOnly)
                         .buttonStyle(.borderless)
@@ -36,6 +38,12 @@ struct BasketView: View {
                             .buttonStyle(.borderedProminent)
                             .controlSize(.large)
                             .disabled(vm.state.placing)
+                            .accessibilityIdentifier("placeOrder")
+                            Button { vm.send(.clear) } label: {
+                                Text("Clear basket").frame(maxWidth: .infinity)
+                            }
+                            .disabled(vm.state.placing)
+                            .accessibilityIdentifier("clear")
                         }
                         .padding()
                         .background(.bar)

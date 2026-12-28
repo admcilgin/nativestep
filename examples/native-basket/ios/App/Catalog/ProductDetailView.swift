@@ -17,6 +17,7 @@ struct ProductDetailView: View {
                         .buttonStyle(.borderedProminent)
                         .controlSize(.large)
                         .padding(.top, 12)
+                        .accessibilityIdentifier("addToBasket")
                     }
                     .padding(24)
                     .frame(maxWidth: .infinity, alignment: .leading)
