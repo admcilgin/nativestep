@@ -554,6 +554,7 @@ const SCENARIOS = {
           ["$ nativestep lint", { g: { 2: "run" } }],
           ["✓ no violations", { g: { 2: "pass" } }],
           ["$ nativestep shot search/search.test.ts --target ios,android", { g: { 3: "run" } }],
+          ["✓ layout (ios, android): every action has a control"],
           ["# step-ui-review compares the screenshots"],
           ["✓ no blocking difference", { g: { 3: "pass" } }],
           ["# step-arch-review: two reviews, no shared context", { g: { 4: "run" } }],
@@ -602,7 +603,7 @@ const GATE_INFO = [
   ["Reference", "New tests run on the Flutter app first and must pass there. Without a reference, every acceptance criterion needs a test that names it.", "nativestep test --target flutter"],
   ["Behavior", "The same test files pass on iOS and Android.", "nativestep test --target ios,android"],
   ["Lint", "No violation of the architecture rules a machine can check.", "nativestep lint"],
-  ["UI review", "Screenshots of the same state show no blocking difference from the reference: the Flutter app or the design. In shared design the two platforms must also match each other.", "nativestep shot, then step-ui-review"],
+  ["UI review", "Screenshots of the same state show no blocking difference from the reference: the Flutter app or the design. In shared design the two platforms must also match each other. nativestep shot also reads what each screen draws: an action without a control fails, and in shared design so does a text or control only one platform shows.", "nativestep shot, then step-ui-review"],
   ["Architecture", "Isolated reviews of the diff approve it against the numbered rules: two in a migration, one per feature in a new app.", "step-arch-review"],
   ["Engineer", "You review the code and the running app, and approve. Your feedback is kept for the next checkpoint.", "you"],
 ];
@@ -889,12 +890,12 @@ const MODES = {
   shared: {
     same: "Colors, type styles, spacing, radii and every component, bars included. They come from one document, docs/design/system.md, and both platforms implement it under the same names.",
     own: "Only what the system draws: the status bar, safe areas, the keyboard, system dialogs and the back gesture. The font too, unless the design system names one.",
-    g3: "A color, type style, spacing or component differs from the design system or from the other platform.",
+    g3: "A color, type style, spacing or component differs from the design system or from the other platform. nativestep shot fails by itself when a text, a control or a state is on one platform only, or an action has no control.",
   },
   native: {
     same: "Texts and their order, how prices and dates are formatted, which elements are shown, hidden or disabled, and the colors that carry meaning: the brand and the error color.",
     own: "Navigation and tab bars, buttons, lists and separators, fonts and spacing. Each platform uses its own components.",
-    g3: "A text or value is missing or wrong, a state is shown wrongly, or an element is cut off. Platform conventions are not differences.",
+    g3: "A text or value is missing or wrong, a state is shown wrongly, or an element is cut off. Platform conventions are not differences: nativestep shot lists what only one platform shows for the review, and fails only on an action without a control.",
   },
 };
 const TOKENS = [["primary", "primary"], ["surface", "surface"], ["title", "type.title"], ["radius", "radius.lg"], ["space", "space.3"]];
