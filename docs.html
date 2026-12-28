@@ -7,15 +7,15 @@
 <meta name="description" content="nativestep documentation: guide, architecture, protocol, components and skills.">
 <link rel="stylesheet" href="site/style.css">
 <style>
-  .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr) 200px; gap: 40px; max-width: 1280px; margin: 0 auto; padding: 32px 20px 0; }
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr) 200px; gap: 48px; max-width: 1280px; margin: 0 auto; padding: 40px 24px 0; }
   .side, .toc { position: sticky; top: 88px; align-self: start; max-height: calc(100vh - 104px); overflow-y: auto; font-size: 14px; }
-  .side h4, .toc h4 { margin: 18px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .side h4, .toc h4 { margin: 20px 0 6px; padding: 0 10px; font-size: 13px; font-weight: 600; color: var(--text); }
   .side h4:first-child, .toc h4:first-child { margin-top: 0; }
-  .side a, .toc a { display: block; padding: 4px 10px; border-radius: 6px; color: var(--muted); }
+  .side a, .toc a { display: block; padding: 4px 10px; border-radius: 6px; color: var(--muted); text-decoration: none; }
   .side a:hover, .toc a:hover { color: var(--text); text-decoration: none; background: var(--bg-soft); }
-  .side a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .side a[aria-current="page"] { color: var(--text); background: var(--accent-soft); font-weight: 600; }
   .side a.mono { font-family: var(--mono); font-size: 13px; }
-  .toc a { padding: 3px 10px; border-left: 2px solid var(--line); border-radius: 0; }
+  .toc a { padding: 3px 10px; border-left: 1px solid var(--line); border-radius: 0; }
   @media (max-width: 1100px) { .layout { grid-template-columns: 200px minmax(0, 1fr); } .toc { display: none; } }
   @media (max-width: 760px) {
     .layout { grid-template-columns: 1fr; gap: 16px; padding-top: 16px; }
@@ -25,12 +25,12 @@
 
   /* Rendered markdown */
   .doc { min-width: 0; }
-  .doc h1 { font-size: 34px; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 20px; }
+  .doc h1 { font-size: 34px; letter-spacing: -0.03em; font-weight: 680; line-height: 1.15; margin: 0 0 20px; }
   .doc h2 { font-size: 24px; letter-spacing: -0.01em; margin: 44px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
   .doc h3 { font-size: 19px; margin: 32px 0 10px; }
   .doc h4 { font-size: 16px; margin: 24px 0 8px; }
   .doc :is(h1, h2, h3, h4) { scroll-margin-top: 76px; position: relative; }
-  .doc .anchor { position: absolute; left: -1.1em; padding-right: 0.3em; color: var(--muted); opacity: 0; font-weight: 400; }
+  .doc .anchor { position: absolute; left: -1.1em; padding-right: 0.3em; color: var(--muted); opacity: 0; font-weight: 400; text-decoration: none; }
   .doc :is(h2, h3, h4):hover .anchor { opacity: 1; text-decoration: none; }
   .doc p, .doc li { max-width: 78ch; }
   .doc :not(pre) > code { background: var(--code-bg); padding: 0.12em 0.35em; border-radius: 4px; }
@@ -40,7 +40,7 @@
   .doc table { border-collapse: collapse; font-size: 14px; min-width: 60%; }
   .doc th, .doc td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
   .doc th { background: var(--bg-soft); }
-  .doc blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent); color: var(--muted); }
+  .doc blockquote { margin: 16px 0; padding: 4px 16px; border-left: 2px solid var(--text); color: var(--muted); }
   .doc hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
   .doc img { max-width: 100%; }
   .edit { display: inline-block; margin-top: 40px; font-size: 14px; }
@@ -50,10 +50,9 @@
 <body>
 <header class="top">
   <div class="wrap" style="max-width:1280px">
-    <a class="brand" href="./"><span class="brand-mark">ns</span>nativestep</a>
+    <a class="brand" href="./"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8" y="8" width="11" height="11" rx="2.5" fill="currentColor"/></svg>nativestep</a>
     <nav>
       <a href="how.html">How it works</a>
-      <a href="docs.html?doc=GUIDE">Guide</a>
       <a href="docs.html" aria-current="page">Docs</a>
       <a class="wide" href="https://github.com/admcilgin/nativestep/releases">Releases</a>
       <a href="https://github.com/admcilgin/nativestep">GitHub</a>
