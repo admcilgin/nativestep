@@ -72,6 +72,10 @@
   .stats div { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
   .stats b { display: block; font-size: 38px; line-height: 1.1; letter-spacing: -0.03em; }
   .stats span { color: var(--muted); font-size: 14.5px; }
+  .stats.sm b { font-size: clamp(18px, 2.6vw, 27px); margin-bottom: 4px; }
+  .stats b span { color: inherit; font-size: inherit; }
+  .prose > p:not(.note):not(.kicker) { font-size: 19px; line-height: 1.55; margin: 0 0 16px; max-width: 62ch; }
+  .prose > h2 + p:not(.note) { font-size: 22px; line-height: 1.45; letter-spacing: -0.01em; }
 
   .say { display: flex; gap: 10px; align-items: baseline; margin: 0 0 16px; }
   .say .who { font: 12.5px var(--mono); color: var(--muted); flex: none; }
@@ -119,6 +123,7 @@
   @media (prefers-reduced-motion: reduce) { .bar .track i { transition: none; } }
   .bar .btn { white-space: nowrap; }
   @media (max-width: 560px) { .bar .wrap { gap: 8px; } .bar .btn { padding: 9px 11px; font-size: 14px; } }
+  @media (max-width: 420px) { .bar .count { display: none; } }
 
   dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--text); padding: 20px; width: min(560px, calc(100vw - 32px)); max-height: 80dvh; }
   dialog::backdrop { background: rgb(0 0 0 / 0.45); }
@@ -149,24 +154,52 @@
 
 <main class="wrap deck">
 
-  <section class="slide" id="cover" data-k="nativestep|nativestep" data-q="Native iOS and Android apps, built by agents.|Ajanlarla yazılan native iOS ve Android uygulamaları." data-next="problem">
+  <section class="slide" id="cover" data-k="nativestep|nativestep" data-q="Native iOS and Android apps, built by agents.|Ajanlarla yazılan native iOS ve Android uygulamaları." data-next="native">
     <div class="txt">
-      <p class="lead"><span class="en">A SwiftUI app and a Compose app, written separately, held to the same behavior by one set of tests.</span><span class="tr">Ayrı ayrı yazılan bir SwiftUI ve bir Compose uygulaması; ikisini aynı davranışta tutan tek bir test seti.</span></p>
+      <p class="lead"><span class="en">SwiftUI on iOS, Compose on Android. The two are written separately, and both have to pass the same tests. This deck explains why that is worth the trouble and how it works.</span><span class="tr">iOS'ta SwiftUI, Android'de Compose. İkisi ayrı ayrı yazılıyor ama aynı testlerden geçmek zorunda. Bu sunumda bunun neden uğraşmaya değdiğini ve nasıl çalıştığını anlatıyoruz.</span></p>
       <p class="note"><span class="en"><kbd>→</kbd> moves on. Or pick the question you would ask next.</span><span class="tr"><kbd>→</kbd> ile ilerle. Ya da aklındaki sıradaki soruyu seç.</span></p>
     </div>
     <figure><img src="site/deck/cover.jpg" width="1400" height="787" alt=""></figure>
   </section>
 
-  <section class="slide" id="problem" data-k="Problem|Sorun" data-q="What was the problem?|Sorun neydi?" data-next="questions idea">
-    <div class="txt">
-      <ul class="pts">
-        <li><span class="en">A Flutter app is written once, but it is not native.</span><span class="tr">Flutter uygulaması bir kez yazılır ama native değildir.</span></li>
-        <li><span class="en">Native means two apps, SwiftUI and Compose, each written from scratch.</span><span class="tr">Native, sıfırdan yazılan iki uygulama demektir: SwiftUI ve Compose.</span></li>
-        <li><span class="en">Agents can write both. Nothing makes the two behave the same.</span><span class="tr">Ajanlar ikisini de yazabilir. İkisini aynı davranmaya zorlayan bir şey yoktur.</span></li>
-        <li><span class="en">And someone still has to check what an agent wrote, on two platforms.</span><span class="tr">Ajanın yazdığını yine birinin denetlemesi gerekir, hem de iki platformda.</span></li>
-      </ul>
+  <section class="slide solo" id="native" data-k="Starting point|Çıkış noktası" data-q="Why native at all?|Neden native?" data-next="twice">
+    <div class="txt prose">
+      <p><span class="en">Because the difference can be measured. Shopify moved its mobile app, more than 300 screens, from React Native to Swift and Kotlin, and published what changed:</span><span class="tr">Çünkü fark ölçülebiliyor. Shopify, 300'den fazla ekranı olan mobil uygulamasını React Native'den Swift ve Kotlin'e taşıdı ve neyin değiştiğini yayınladı:</span></p>
+      <div class="stats sm">
+        <div><b><span class="en">1.71 s → 0.87 s</span><span class="tr">1,71 sn → 0,87 sn</span></b><span><span class="en">launch time on Android</span><span class="tr">Android'de açılış süresi</span></span></div>
+        <div><b><span class="en">80.4 MB → 47.6 MB</span><span class="tr">80,4 MB → 47,6 MB</span></b><span><span class="en">app size on Android</span><span class="tr">Android'de uygulama boyutu</span></span></div>
+        <div><b>730 MB → 190 MB</b><span><span class="en">peak memory on iOS</span><span class="tr">iOS'ta en yüksek bellek kullanımı</span></span></div>
+        <div><b><span class="en">99.66% → 99.98%</span><span class="tr">%99,66 → %99,98</span></b><span><span class="en">crash-free sessions on Android</span><span class="tr">Android'de çökmeden biten oturumlar</span></span></div>
+      </div>
+      <p style="margin-top:18px"><span class="en">A layer in between is never free. It has to be maintained, it hides what the platform really does, and every platform upgrade turns into a job in two stages.</span><span class="tr">Araya giren katman bedavaya gelmiyor. Onun da bakımı var, platformun gerçekte ne yaptığını gizliyor ve her platform güncellemesi iki aşamalı bir işe dönüşüyor.</span></p>
+      <p class="note"><span class="en">The figures are Shopify's own, from <a href="https://shopify.engineering/shopify-app-rebuild">How we rebuilt the Shopify app in 12 weeks</a> (November 2026).</span><span class="tr">Rakamlar Shopify'ın kendi yazısından: <a href="https://shopify.engineering/shopify-app-rebuild">How we rebuilt the Shopify app in 12 weeks</a> (Kasım 2026).</span></p>
+    </div>
+  </section>
+
+  <section class="slide solo" id="twice" data-k="The cost|Bedel" data-q="Then why doesn't everyone build native?|O zaman neden herkes native yazmıyor?" data-next="problem">
+    <div class="txt prose">
+      <p><span class="en">Because native meant writing everything twice. Two teams, two codebases, two schedules for the same feature. That is exactly why Flutter and React Native caught on: write it once, run it in both places.</span><span class="tr">Çünkü native, her şeyi iki kez yazmak demekti. İki ekip, iki kod tabanı, aynı özellik için iki ayrı takvim. Flutter ve React Native'in bu kadar tutmasının sebebi de buydu: bir kez yaz, iki yerde çalışsın.</span></p>
+      <p><span class="en">That arithmetic has changed. When agents write most of the code, the second app costs far less than it used to. Shopify came to the same conclusion: writing the same ViewModel twice is cheaper than keeping a bridge alive.</span><span class="tr">Bu hesap değişti. Kodun çoğunu ajanlar yazınca ikinci uygulama eskisi kadar pahalıya gelmiyor. Shopify'ın vardığı sonuç da bu: aynı ViewModel'i iki kez yazmak, aradaki köprüyü ayakta tutmaktan ucuz.</span></p>
+      <p><span class="en">They made the move in 12 weeks, with about 30 engineers.</span><span class="tr">Onlar bu geçişi yaklaşık 30 mühendisle 12 haftada yaptı.</span></p>
+      <p class="note"><span class="en">From Shopify's <a href="https://shopify.engineering/reflex">Reflex</a> and <a href="https://shopify.engineering/shopify-app-rebuild">app rebuild</a> posts.</span><span class="tr">Shopify'ın <a href="https://shopify.engineering/reflex">Reflex</a> ve <a href="https://shopify.engineering/shopify-app-rebuild">uygulamayı yeniden yazma</a> yazılarından.</span></p>
+    </div>
+  </section>
+
+  <section class="slide" id="problem" data-k="Problem|Sorun" data-q="So what is the real problem?|Peki asıl sorun ne?" data-next="purpose">
+    <div class="txt prose">
+      <p><span class="en">Writing code is no longer the bottleneck. Knowing that the code is right is.</span><span class="tr">Kod yazmak artık darboğaz değil. Asıl mesele, yazılan kodun doğru olduğundan emin olmak.</span></p>
+      <p><span class="en">An agent writes a screen in a few minutes. To see it work, someone has to build the app, start an emulator, tap through to that screen and take a screenshot. Every attempt takes minutes. Without something that says what is wrong, the agent's speed is worth nothing.</span><span class="tr">Bir ajan bir ekranı birkaç dakikada yazıyor. Çalıştığını görmek içinse uygulamayı derlemek, emülatörü açmak, o ekrana kadar tıklamak ve ekran görüntüsü almak gerekiyor. Her deneme dakikalar alıyor. Neyin yanlış olduğunu söyleyen bir düzen yoksa ajanın hızı hiçbir işe yaramıyor.</span></p>
+      <p><span class="en">There is a second trouble. If the two apps share no code, nothing keeps them the same. Sooner or later a screen behaves one way on iOS and another way on Android.</span><span class="tr">İkinci bir dert daha var. İki uygulama hiç kod paylaşmıyorsa onları aynı tutan bir şey de kalmıyor. Er ya da geç bir ekran iOS'ta bir türlü, Android'de başka türlü davranmaya başlıyor.</span></p>
     </div>
     <figure><img src="site/deck/problem.jpg" width="1400" height="787" alt=""></figure>
+  </section>
+
+  <section class="slide solo" id="purpose" data-k="Purpose|Amaç" data-q="What is this project for?|Bu projenin amacı ne?" data-next="questions idea">
+    <div class="txt prose">
+      <p><span class="en">Shopify found an answer to both troubles and wrote it down: let the app be used from a terminal, with nothing drawn on a screen, and let shared tests, not shared code, keep the two platforms the same. In their words: “share the test, not the code.”</span><span class="tr">Shopify bu iki derde de bir çare buldu ve yazıya döktü: uygulama, ekrana hiçbir şey çizilmeden terminalden kullanılabilsin; iki platformu da ortak kod değil, ortak testler aynı tutsun. Kendi deyişleriyle: “kodu değil, testi paylaş.”</span></p>
+      <p><span class="en">But there is no library to download. Shopify did not publish its tools; what we have is the posts.</span><span class="tr">Yalnız ortada indirip kullanabileceğiniz bir kütüphane yok. Shopify araçlarını yayınlamadı; elimizde sadece yazılar var.</span></p>
+      <p><span class="en">nativestep was written to close that gap. It turns the same method into a toolkit any team can install, to move a Flutter app to native or to start a native app from scratch: a CLI, kits and templates for both platforms, and skills that walk agents through the work step by step. Shopify set out from React Native; nativestep sets out from Flutter.</span><span class="tr">nativestep bu boşluğu kapatmak için yazıldı. Aynı yöntemi, Flutter uygulamasını native'e taşımak ya da sıfırdan native bir uygulamaya başlamak isteyen her ekibin kurup kullanabileceği bir araç setine çeviriyor: bir CLI, iki platform için kit'ler ve şablonlar, bir de ajanlara işi adım adım yaptıran skill'ler. Shopify yola React Native'den çıkmıştı, nativestep Flutter'dan çıkıyor.</span></p>
+    </div>
   </section>
 
   <section class="slide solo list" id="questions" data-k="Questions|Sorular" data-q="Which questions had to be answered?|Hangi sorulara cevap gerekiyordu?" data-next="idea protocol arch gates feature">
